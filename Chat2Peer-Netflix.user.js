@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.18.0
+// @version      1.19.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -126,10 +126,11 @@
   // ── Typing Indicator State ──
   let localTypingTimeout = null, isTypingLocally = false, remoteTypingTimeout = null;
 
-  // ── Video Call State (Video-only) ──
-  let localVideoStream = null, remoteVideoStream = null, videoSender = null;
+  // ── Video Call State ──
+  const INCOMING_CALL_AUDIO = 'https://cdn.pixabay.com/audio/2026/03/03/audio_c3a161f215.mp3';
+  let localVideoStream = null, remoteVideoStream = null, videoSender = null, audioSender = null, incomingCallAudio = null;
   let videoCallState = 'idle'; // 'idle' | 'calling' | 'incoming' | 'active'
-  let isCameraEnabled = false, remoteCameraEnabled = false, isVideoNegotiating = false;
+  let isCameraEnabled = false, isMicEnabled = false, remoteCameraEnabled = false, remoteMicEnabled = false, isVideoNegotiating = false;
 
   // ── Auto-scroll & User Scroll State ──
   let userScrolledUp = false, hasUnreadBelow = false;
@@ -667,7 +668,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 #c2p-sidebar .c2p-video-ctrl-btn{width:32px;height:32px;padding:0;border-radius:8px;background:rgba(15,15,16,.84);border:1px solid rgba(255,255,255,.1);color:#ededed;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 150ms cubic-bezier(.22,1,.36,1),border-color 150ms cubic-bezier(.22,1,.36,1),color 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1)}
 #c2p-sidebar .c2p-video-ctrl-btn:hover{background:#232325;border-color:rgba(255,255,255,.18)}
 #c2p-sidebar .c2p-video-ctrl-btn:active{transform:scale(.97)}
-#c2p-sidebar .c2p-video-ctrl-btn.c2p-cam-off{color:#85858b;background:rgba(25,25,27,.9)}
+#c2p-sidebar .c2p-video-ctrl-btn.c2p-cam-off,#c2p-sidebar .c2p-video-ctrl-btn.c2p-mic-off{color:#85858b;background:rgba(25,25,27,.9)}
+#c2p-sidebar .c2p-peer-mic-badge{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;background:rgba(15,15,16,.8);border:1px solid rgba(255,255,255,.1);color:#a1a1a6;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
 #c2p-sidebar .c2p-video-ctrl-btn.c2p-video-end-btn{background:#e5484d;border-color:transparent;color:#fff}
 #c2p-sidebar .c2p-video-ctrl-btn.c2p-video-end-btn:hover{background:#dc3e42}
   `);
@@ -706,7 +708,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         <div id="c2p-video-incoming" class="c2p-video-incoming" style="display:none;">
           <div class="c2p-video-incoming-meta">
             <span class="c2p-video-incoming-title">Incoming video call</span>
-            <span class="c2p-video-incoming-sub">Video only</span>
+            <span class="c2p-video-incoming-sub">Camera &amp; microphone</span>
           </div>
           <div class="c2p-video-incoming-actions">
             <button type="button" id="c2p-video-decline-btn" class="c2p-video-btn-decline">Decline</button>
@@ -714,15 +716,19 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
           </div>
         </div>
         <div id="c2p-video-stage" class="c2p-video-stage" style="display:none;">
-          <video id="c2p-remote-video" class="c2p-video-remote" autoplay playsinline muted></video>
+          <video id="c2p-remote-video" class="c2p-video-remote" autoplay playsinline></video>
           <div id="c2p-video-placeholder" class="c2p-video-placeholder">
             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
             <span id="c2p-video-status-text">Calling peer</span>
+          </div>
+          <div id="c2p-peer-mic-badge" class="c2p-peer-mic-badge" title="Peer microphone muted" style="display:none;">
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
           </div>
           <div id="c2p-local-pip" class="c2p-local-pip" style="display:none;">
             <video id="c2p-local-video" class="c2p-video-local" autoplay playsinline muted></video>
           </div>
           <div class="c2p-video-controls">
+            <button type="button" id="c2p-mic-toggle-btn" class="c2p-video-ctrl-btn" title="Mute microphone" aria-label="Toggle microphone"></button>
             <button type="button" id="c2p-cam-toggle-btn" class="c2p-video-ctrl-btn" title="Turn camera off" aria-label="Toggle camera"></button>
             <button type="button" id="c2p-video-end-btn" class="c2p-video-ctrl-btn c2p-video-end-btn" title="End video call" aria-label="End video call">
               <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
@@ -901,6 +907,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     document.getElementById('c2p-video-btn').addEventListener('click', toggleVideoCallFromHeader);
     document.getElementById('c2p-video-accept-btn').addEventListener('click', acceptVideoCall);
     document.getElementById('c2p-video-decline-btn').addEventListener('click', () => endVideoCall(true, 'decline'));
+    document.getElementById('c2p-mic-toggle-btn').addEventListener('click', toggleLocalMic);
     document.getElementById('c2p-cam-toggle-btn').addEventListener('click', toggleLocalCamera);
     document.getElementById('c2p-video-end-btn').addEventListener('click', () => endVideoCall(true, videoCallState === 'calling' ? 'cancel' : 'end'));
     const remoteVideoEl = document.getElementById('c2p-remote-video');
@@ -3017,13 +3024,25 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     };
 
     peerConnection.ontrack = e => {
-      if (e.track.kind !== 'video') return;
-      remoteVideoStream = e.streams?.[0] || new MediaStream([e.track]);
+      if (e.track.kind !== 'video' && e.track.kind !== 'audio') return;
+      if (!remoteVideoStream) {
+        remoteVideoStream = e.streams?.[0] || new MediaStream();
+      }
+      if (!remoteVideoStream.getTracks().includes(e.track)) {
+        remoteVideoStream.addTrack(e.track);
+      }
       attachRemoteVideoStream(remoteVideoStream);
-      remoteCameraEnabled = !e.track.muted;
-      e.track.onunmute = () => { remoteCameraEnabled = true; renderVideoUI(); };
-      e.track.onmute = () => { remoteCameraEnabled = false; renderVideoUI(); };
-      e.track.onended = () => { remoteCameraEnabled = false; renderVideoUI(); };
+      if (e.track.kind === 'video') {
+        remoteCameraEnabled = !e.track.muted;
+        e.track.onunmute = () => { remoteCameraEnabled = true; renderVideoUI(); };
+        e.track.onmute = () => { remoteCameraEnabled = false; renderVideoUI(); };
+        e.track.onended = () => { remoteCameraEnabled = false; renderVideoUI(); };
+      } else {
+        remoteMicEnabled = !e.track.muted;
+        e.track.onunmute = () => { remoteMicEnabled = true; renderVideoUI(); };
+        e.track.onmute = () => { remoteMicEnabled = false; renderVideoUI(); };
+        e.track.onended = () => { remoteMicEnabled = false; renderVideoUI(); };
+      }
       renderVideoUI();
     };
 
@@ -3143,6 +3162,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     closeReactionPicker();
     endVideoCall(false);
     videoSender = null;
+    audioSender = null;
     if (disconnectGraceTimer) {
       clearTimeout(disconnectGraceTimer);
       disconnectGraceTimer = null;
@@ -3169,9 +3189,13 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     const kc = document.getElementById('c2p-klipy-container'); if (kc) kc.style.display = 'none';
   }
 
-  // ── Video Call (Video-only) ──
+  // ── Video Call ──
   const CAM_ON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>';
   const CAM_OFF_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+  const MIC_ON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
+  const MIC_OFF_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
+  const VIDEO_CONSTRAINTS = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } };
+  const AUDIO_CONSTRAINTS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
   function attachRemoteVideoStream(stream) {
     const remoteEl = document.getElementById('c2p-remote-video');
@@ -3182,13 +3206,15 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (stream) remoteEl.play().catch(() => {});
   }
 
-  function attachExistingRemoteTrack() {
+  function attachExistingRemoteTracks() {
     if (!peerConnection) return;
     const remoteEl = document.getElementById('c2p-remote-video');
     if (!remoteEl || remoteEl.srcObject) return;
-    const recv = peerConnection.getReceivers().find(r => r.track?.kind === 'video');
-    if (recv?.track) {
-      remoteVideoStream = new MediaStream([recv.track]);
+    const tracks = peerConnection.getReceivers()
+      .map(r => r.track)
+      .filter(t => t && (t.kind === 'video' || t.kind === 'audio'));
+    if (tracks.length) {
+      remoteVideoStream = new MediaStream(tracks);
       attachRemoteVideoStream(remoteVideoStream);
     }
   }
@@ -3201,6 +3227,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     const statusText = document.getElementById('c2p-video-status-text');
     const localPip = document.getElementById('c2p-local-pip');
     const camBtn = document.getElementById('c2p-cam-toggle-btn');
+    const micBtn = document.getElementById('c2p-mic-toggle-btn');
+    const peerMicBadge = document.getElementById('c2p-peer-mic-badge');
     const headerBtn = document.getElementById('c2p-video-btn');
     const toggleBtn = document.getElementById('c2p-toggle-btn');
 
@@ -3230,15 +3258,23 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
     incoming.style.display = 'none';
     stage.style.display = 'block';
-    if (videoCallState === 'active') attachExistingRemoteTrack();
+    if (videoCallState === 'active') attachExistingRemoteTracks();
 
     if (placeholder && statusText) {
       const showVideo = videoCallState === 'active' && remoteCameraEnabled;
       placeholder.style.display = showVideo ? 'none' : 'flex';
       statusText.textContent = videoCallState === 'calling' ? 'Calling peer' : 'Peer camera off';
     }
+    if (peerMicBadge) {
+      peerMicBadge.style.display = (videoCallState === 'active' && !remoteMicEnabled) ? 'flex' : 'none';
+    }
     if (localPip) {
       localPip.style.display = isCameraEnabled ? 'block' : 'none';
+    }
+    if (micBtn) {
+      micBtn.innerHTML = isMicEnabled ? MIC_ON_SVG : MIC_OFF_SVG;
+      micBtn.classList.toggle('c2p-mic-off', !isMicEnabled);
+      micBtn.title = isMicEnabled ? 'Mute microphone' : 'Unmute microphone';
     }
     if (camBtn) {
       camBtn.innerHTML = isCameraEnabled ? CAM_ON_SVG : CAM_OFF_SVG;
@@ -3247,57 +3283,107 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     }
   }
 
-  async function startLocalCamera() {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera API unavailable');
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } },
-      audio: false
-    });
-    localVideoStream = stream;
-    isCameraEnabled = true;
-    const localEl = document.getElementById('c2p-local-video');
-    if (localEl) {
-      localEl.srcObject = stream;
-      localEl.play().catch(() => {});
+  async function acquireLocalMedia(wantVideo = true, wantAudio = true) {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Media API unavailable');
+    if (wantVideo && wantAudio) {
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video: VIDEO_CONSTRAINTS, audio: AUDIO_CONSTRAINTS });
+      } catch (e) {}
     }
-    return stream;
+    const tracks = [];
+    if (wantVideo) {
+      try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ video: VIDEO_CONSTRAINTS, audio: false })).getTracks()); } catch (e) {}
+    }
+    if (wantAudio) {
+      try { tracks.push(...(await navigator.mediaDevices.getUserMedia({ video: false, audio: AUDIO_CONSTRAINTS })).getTracks()); } catch (e) {}
+    }
+    if (!tracks.length) throw new Error('No camera or microphone available');
+    return new MediaStream(tracks);
+  }
+
+  function syncLocalPreviewStream() {
+    const localEl = document.getElementById('c2p-local-video');
+    if (!localEl) return;
+    const vTracks = localVideoStream?.getVideoTracks() || [];
+    localEl.srcObject = vTracks.length ? new MediaStream(vTracks) : null;
+    if (vTracks.length) localEl.play().catch(() => {});
+  }
+
+  async function startLocalMedia(wantVideo = true, wantAudio = true) {
+    const acquired = await acquireLocalMedia(wantVideo, wantAudio);
+    if (!localVideoStream) localVideoStream = new MediaStream();
+    for (const t of acquired.getTracks()) {
+      localVideoStream.addTrack(t);
+    }
+    isCameraEnabled = localVideoStream.getVideoTracks().length > 0;
+    const aTrack = localVideoStream.getAudioTracks()[0] || null;
+    if (aTrack) {
+      aTrack.enabled = wantAudio ? true : isMicEnabled;
+      isMicEnabled = aTrack.enabled;
+    } else {
+      isMicEnabled = false;
+    }
+    syncLocalPreviewStream();
+    return localVideoStream;
   }
 
   function stopLocalCamera() {
+    if (localVideoStream) {
+      localVideoStream.getVideoTracks().forEach(t => {
+        try { t.stop(); } catch(e){}
+        localVideoStream.removeTrack(t);
+      });
+    }
+    isCameraEnabled = false;
+    syncLocalPreviewStream();
+  }
+
+  function stopAllLocalMedia() {
     if (localVideoStream) {
       localVideoStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
       localVideoStream = null;
     }
     isCameraEnabled = false;
-    const localEl = document.getElementById('c2p-local-video');
-    if (localEl) localEl.srcObject = null;
+    isMicEnabled = false;
+    syncLocalPreviewStream();
   }
 
-  function getVideoTransceiver() {
+  function getMediaTransceiver(kind) {
     if (!peerConnection) return null;
+    const senderRef = kind === 'video' ? videoSender : audioSender;
     return peerConnection.getTransceivers().find(
-      t => t.sender === videoSender || t.receiver?.track?.kind === 'video' || t.sender?.track?.kind === 'video'
+      t => (senderRef && t.sender === senderRef) || t.receiver?.track?.kind === kind || t.sender?.track?.kind === kind
     ) || null;
   }
 
-  async function attachOrReplaceLocalTrack(stream) {
+  async function attachOrReplaceTrack(kind, track, stream) {
     if (!peerConnection) return false;
-    const track = stream ? stream.getVideoTracks()[0] || null : null;
-    const existing = getVideoTransceiver();
+    const existing = getMediaTransceiver(kind);
     if (existing) {
-      videoSender = existing.sender;
-      await videoSender.replaceTrack(track);
+      if (kind === 'video') videoSender = existing.sender;
+      else audioSender = existing.sender;
+      await existing.sender.replaceTrack(track || null);
       if (track && (existing.direction === 'recvonly' || existing.direction === 'inactive')) {
         existing.direction = 'sendrecv';
         return true;
       }
       return false;
     }
-    if (track) {
-      videoSender = peerConnection.addTrack(track, stream);
+    if (track && stream) {
+      const sender = peerConnection.addTrack(track, stream);
+      if (kind === 'video') videoSender = sender;
+      else audioSender = sender;
       return true;
     }
     return false;
+  }
+
+  async function attachAllLocalTracks() {
+    const vTrack = isCameraEnabled ? (localVideoStream?.getVideoTracks()[0] || null) : null;
+    const aTrack = localVideoStream?.getAudioTracks()[0] || null;
+    const needV = await attachOrReplaceTrack('video', vTrack, localVideoStream);
+    const needA = await attachOrReplaceTrack('audio', aTrack, localVideoStream);
+    return needV || needA;
   }
 
   async function sendVideoOffer() {
@@ -3328,15 +3414,23 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       try { await peerConnection.setLocalDescription({ type: 'rollback' }); } catch(e){}
     }
     await peerConnection.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: d.sdp }));
-    const localTrack = localVideoStream?.getVideoTracks()[0] || null;
-    if (localTrack && isCameraEnabled) {
-      const t = getVideoTransceiver();
+    let needsFollowup = false;
+    for (const kind of ['video', 'audio']) {
+      const track = kind === 'video'
+        ? (isCameraEnabled ? (localVideoStream?.getVideoTracks()[0] || null) : null)
+        : (localVideoStream?.getAudioTracks()[0] || null);
+      if (!track) continue;
+      const t = getMediaTransceiver(kind);
       if (t) {
-        videoSender = t.sender;
-        await videoSender.replaceTrack(localTrack);
+        if (kind === 'video') videoSender = t.sender;
+        else audioSender = t.sender;
+        await t.sender.replaceTrack(track);
         if (t.direction === 'recvonly' || t.direction === 'inactive') {
           t.direction = 'sendrecv';
         }
+      } else {
+        await attachOrReplaceTrack(kind, track, localVideoStream);
+        needsFollowup = true;
       }
     }
     const answer = await peerConnection.createAnswer();
@@ -3344,6 +3438,25 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (dataChannel?.readyState === 'open') {
       dataChannel.send(JSON.stringify({ type: 'video_answer', sdp: peerConnection.localDescription.sdp }));
     }
+    if (needsFollowup) await sendVideoOffer();
+  }
+
+  function startIncomingRingtone() {
+    stopIncomingRingtone();
+    try {
+      incomingCallAudio = new Audio(INCOMING_CALL_AUDIO);
+      incomingCallAudio.loop = true;
+      incomingCallAudio.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopIncomingRingtone() {
+    if (!incomingCallAudio) return;
+    try {
+      incomingCallAudio.pause();
+      incomingCallAudio.currentTime = 0;
+    } catch (e) {}
+    incomingCallAudio = null;
   }
 
   async function toggleVideoCallFromHeader() {
@@ -3353,34 +3466,60 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       return;
     }
     try {
-      await startLocalCamera();
+      await startLocalMedia(true, true);
     } catch (e) {
-      displaySystemMessage('Camera unavailable. Check browser permissions.', 'warn');
+      displaySystemMessage('Camera and microphone unavailable. Check browser permissions.', 'warn');
       return;
     }
     videoCallState = 'calling';
     remoteCameraEnabled = false;
+    remoteMicEnabled = false;
     renderVideoUI();
     dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'invite', from: clientId }));
   }
 
   async function acceptVideoCall() {
     if (dataChannel?.readyState !== 'open') return;
+    stopIncomingRingtone();
     try {
-      await startLocalCamera();
+      await startLocalMedia(true, true);
     } catch (e) {
-      stopLocalCamera();
-      displaySystemMessage('Joined video call without camera.', 'video');
+      stopAllLocalMedia();
+      displaySystemMessage('Joined video call in watch-only mode.', 'video');
     }
     videoCallState = 'active';
     remoteCameraEnabled = true;
+    remoteMicEnabled = true;
     let needsOffer = false;
-    if (getVideoTransceiver() && isCameraEnabled) {
-      needsOffer = await attachOrReplaceLocalTrack(localVideoStream);
+    if (getMediaTransceiver('video') || getMediaTransceiver('audio')) {
+      needsOffer = await attachAllLocalTracks();
     }
     renderVideoUI();
-    dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'accept', camOn: isCameraEnabled }));
+    dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'accept', camOn: isCameraEnabled, micOn: isMicEnabled }));
     if (needsOffer) await sendVideoOffer();
+  }
+
+  async function toggleLocalMic() {
+    if (videoCallState !== 'active') return;
+    const track = localVideoStream?.getAudioTracks()[0] || null;
+    if (track) {
+      isMicEnabled = !isMicEnabled;
+      track.enabled = isMicEnabled;
+    } else {
+      try {
+        await startLocalMedia(false, true);
+      } catch (e) {
+        displaySystemMessage('Microphone unavailable. Check browser permissions.', 'warn');
+        return;
+      }
+      const newTrack = localVideoStream?.getAudioTracks()[0] || null;
+      const needsOffer = await attachOrReplaceTrack('audio', newTrack, localVideoStream);
+      if (needsOffer) await sendVideoOffer();
+    }
+    if (dataChannel?.readyState === 'open') {
+      dataChannel.send(JSON.stringify({ type: 'video_signal', action: isMicEnabled ? 'mic_on' : 'mic_off' }));
+    }
+    renderVideoUI();
   }
 
   async function toggleLocalCamera() {
@@ -3393,12 +3532,13 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       }
     } else {
       try {
-        await startLocalCamera();
+        await startLocalMedia(true, false);
       } catch (e) {
         displaySystemMessage('Camera unavailable. Check browser permissions.', 'warn');
         return;
       }
-      const needsOffer = await attachOrReplaceLocalTrack(localVideoStream);
+      const vTrack = localVideoStream?.getVideoTracks()[0] || null;
+      const needsOffer = await attachOrReplaceTrack('video', vTrack, localVideoStream);
       if (needsOffer) await sendVideoOffer();
       if (dataChannel?.readyState === 'open') {
         dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_on' }));
@@ -3412,13 +3552,15 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       if (videoCallState === 'calling') {
         videoCallState = 'active';
         remoteCameraEnabled = true;
-        if (getVideoTransceiver() || clientId > (d.from || '')) {
-          const needsOffer = await attachOrReplaceLocalTrack(localVideoStream);
+        remoteMicEnabled = true;
+        if (getMediaTransceiver('video') || getMediaTransceiver('audio') || clientId > (d.from || '')) {
+          const needsOffer = await attachAllLocalTracks();
           renderVideoUI();
           if (needsOffer) {
             await sendVideoOffer();
-          } else if (isCameraEnabled && dataChannel?.readyState === 'open') {
-            dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_on' }));
+          } else if (dataChannel?.readyState === 'open') {
+            if (isCameraEnabled) dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_on' }));
+            dataChannel.send(JSON.stringify({ type: 'video_signal', action: isMicEnabled ? 'mic_on' : 'mic_off' }));
           }
         } else {
           renderVideoUI();
@@ -3428,24 +3570,36 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       if (videoCallState === 'idle') {
         videoCallState = 'incoming';
         renderVideoUI();
+        startIncomingRingtone();
         displaySystemMessage('Incoming video call.', 'video');
       }
     } else if (d.action === 'accept') {
       if (videoCallState !== 'calling') return;
       videoCallState = 'active';
       remoteCameraEnabled = d.camOn !== false;
-      const needsOffer = await attachOrReplaceLocalTrack(localVideoStream);
+      remoteMicEnabled = d.micOn !== false;
+      const needsOffer = await attachAllLocalTracks();
       renderVideoUI();
       if (needsOffer) {
         await sendVideoOffer();
-      } else if (isCameraEnabled && dataChannel?.readyState === 'open') {
-        dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_on' }));
+        if (dataChannel?.readyState === 'open' && !isCameraEnabled) {
+          dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_off' }));
+        }
+      } else if (dataChannel?.readyState === 'open') {
+        if (isCameraEnabled) dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'cam_on' }));
+        dataChannel.send(JSON.stringify({ type: 'video_signal', action: isMicEnabled ? 'mic_on' : 'mic_off' }));
       }
     } else if (d.action === 'cam_off') {
       remoteCameraEnabled = false;
       renderVideoUI();
     } else if (d.action === 'cam_on') {
       remoteCameraEnabled = true;
+      renderVideoUI();
+    } else if (d.action === 'mic_off') {
+      remoteMicEnabled = false;
+      renderVideoUI();
+    } else if (d.action === 'mic_on') {
+      remoteMicEnabled = true;
       renderVideoUI();
     } else if (d.action === 'end') {
       if (videoCallState === 'idle') return;
@@ -3456,16 +3610,17 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function endVideoCall(notifyPeer = true, reason = 'end') {
+    stopIncomingRingtone();
     if (notifyPeer && dataChannel?.readyState === 'open' && videoCallState !== 'idle') {
       try { dataChannel.send(JSON.stringify({ type: 'video_signal', action: 'end', reason })); } catch(e){}
     }
-    stopLocalCamera();
-    if (videoSender) {
-      try { videoSender.replaceTrack(null); } catch(e){}
-    }
+    stopAllLocalMedia();
+    if (videoSender) { try { videoSender.replaceTrack(null); } catch(e){} }
+    if (audioSender) { try { audioSender.replaceTrack(null); } catch(e){} }
     attachRemoteVideoStream(null);
     remoteVideoStream = null;
     remoteCameraEnabled = false;
+    remoteMicEnabled = false;
     isVideoNegotiating = false;
     videoCallState = 'idle';
     renderVideoUI();
