@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.19.0
+// @version      1.20.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -62,7 +62,37 @@
       { urls: 'stun:stun.cloudflare.com:3478' }
     ]
   };
-  const EMOJIS = ['🙈','🥰','😂','😲','😭','🔥','🎉','😘','😍','😎'];
+  const BASE_EMOJIS = ['🙈','🥰','😂','😲','😭'];
+  const DEFAULT_RECENT_EMOJIS = ['🔥','🎉','😘','😍'];
+  const ALL_EMOJIS = [
+    ...BASE_EMOJIS,
+    ...DEFAULT_RECENT_EMOJIS,
+    '😎','❤️','🤣','🥺','😱','🤯','💀','👏','🙌','🤩',
+    '😏','🤢','🥶','🤡','🍿','👀','💔','😴','🫠','🫶',
+    '🫡','😡','✨','💯'
+  ];
+  const BASE_EMOJI_SET = new Set(BASE_EMOJIS);
+  const ALL_EMOJI_SET = new Set(ALL_EMOJIS);
+  function loadRecentEmojis() {
+    try {
+      const raw = getVal('recentEmojis', '');
+      const parsed = typeof raw === 'string' ? (raw ? JSON.parse(raw) : []) : (Array.isArray(raw) ? raw : []);
+      const clean = [];
+      for (const e of parsed) {
+        if (typeof e === 'string' && ALL_EMOJI_SET.has(e) && !BASE_EMOJI_SET.has(e) && !clean.includes(e)) {
+          clean.push(e);
+        }
+      }
+      for (const d of DEFAULT_RECENT_EMOJIS) {
+        if (clean.length >= DEFAULT_RECENT_EMOJIS.length) break;
+        if (!clean.includes(d)) clean.push(d);
+      }
+      return clean.slice(0, DEFAULT_RECENT_EMOJIS.length);
+    } catch {
+      return [...DEFAULT_RECENT_EMOJIS];
+    }
+  }
+  let recentEmojis = loadRecentEmojis();
   const SOUND_EFFECTS = [
     { svg: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>', name: 'Booh', url: 'https://cdn.pixabay.com/audio/2022/01/18/audio_6102704874.mp3' },
     { svg: '<path d="M2 12a50.5 50.5 0 0 0 20 0a1 1 0 0 0-1-1"/><path d="M2.457 11.159a1 1 0 0 0-.307 1.369a11.59 11.59 0 0 0 19.7 0a1 1 0 0 0-.308-1.368c-2.426-1.568-3.65-2.284-5.479-3.644a2.6 2.6 0 0 0-3.373.208a1 1 0 0 1-1.38 0a2.62 2.62 0 0 0-3.373-.208c-1.83 1.36-3.053 2.076-5.48 3.643"/>', name: 'Kiss', url: 'https://cdn.pixabay.com/audio/2025/02/05/audio_3a6957e546.mp3' },
@@ -494,11 +524,24 @@
 #c2p-sidebar .c2p-typing-dots span:nth-child(2){animation-delay:-0.16s}
 #c2p-sidebar .c2p-typing-dots span:nth-child(3){animation-delay:0s}
 @keyframes c2p-typingBounce{0%,80%,100%{transform:scale(0);opacity:.4}40%{transform:scale(1);opacity:1}}
-#c2p-sidebar .c2p-emoji-bar{display:flex;justify-content:center;gap:4px;padding:2px 12px 4px;background:rgba(30,30,30,.5);flex-shrink:0}
-#c2p-sidebar .c2p-emoji-btn{background:transparent;border:none;font-size:18px;cursor:pointer;transition:transform .2s;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;opacity:.5;padding:0}
+#c2p-sidebar .c2p-emoji-bar{position:relative;display:flex;justify-content:center;align-items:center;gap:2px;padding:4px 8px;background:rgba(24,24,26,.6);flex-shrink:0}
+#c2p-sidebar .c2p-emoji-btn{background:transparent;border:none;font-size:18px;cursor:pointer;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;opacity:.4;padding:0;transition:background-color 140ms cubic-bezier(.22,1,.36,1),transform 140ms cubic-bezier(.22,1,.36,1),opacity 140ms cubic-bezier(.22,1,.36,1)}
 #c2p-sidebar .c2p-emoji-btn:not(:disabled){opacity:1}
-#c2p-sidebar .c2p-emoji-btn:hover:not(:disabled){transform:scale(1.3);background:rgba(255,255,255,.08)}
-#c2p-sidebar .c2p-emoji-btn:active:not(:disabled){transform:scale(.85)}
+#c2p-sidebar .c2p-emoji-btn:hover:not(:disabled){transform:scale(1.12);background:rgba(255,255,255,.08)}
+#c2p-sidebar .c2p-emoji-btn:active:not(:disabled){transform:scale(.95)}
+#c2p-sidebar .c2p-emoji-more-btn{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#a1a1a6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;opacity:.4;transition:background-color 140ms cubic-bezier(.22,1,.36,1),border-color 140ms cubic-bezier(.22,1,.36,1),color 140ms cubic-bezier(.22,1,.36,1),transform 140ms cubic-bezier(.22,1,.36,1),opacity 140ms cubic-bezier(.22,1,.36,1)}
+#c2p-sidebar .c2p-emoji-more-btn svg{transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+#c2p-sidebar .c2p-emoji-more-btn:not(:disabled){opacity:1}
+#c2p-sidebar .c2p-emoji-more-btn:hover:not(:disabled){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#ededed}
+#c2p-sidebar .c2p-emoji-more-btn:active:not(:disabled){transform:scale(.95)}
+#c2p-sidebar .c2p-emoji-more-btn.c2p-open{background:#323236;border-color:rgba(255,255,255,.16);color:#ededed}
+#c2p-sidebar .c2p-emoji-more-btn.c2p-open svg{transform:rotate(45deg)}
+#c2p-sidebar .c2p-emoji-menu{position:absolute;bottom:calc(100% + 8px);right:8px;z-index:110;display:none;grid-template-columns:repeat(6,36px);gap:4px;padding:8px;border-radius:14px;background:rgba(24,24,27,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 28px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+#c2p-sidebar .c2p-emoji-menu.c2p-open{display:grid;animation:c2p-emojiMenuIn 160ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes c2p-emojiMenuIn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+#c2p-sidebar .c2p-emoji-menu-item{width:36px;height:36px;border-radius:8px;border:none;background:transparent;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background-color 140ms cubic-bezier(.22,1,.36,1),transform 140ms cubic-bezier(.22,1,.36,1)}
+#c2p-sidebar .c2p-emoji-menu-item:hover{background:rgba(255,255,255,.09)}
+#c2p-sidebar .c2p-emoji-menu-item:active{transform:scale(.95)}
 #c2p-sidebar .c2p-sfx-bar{display:flex;justify-content:center;gap:5px;padding:6px 10px;background:rgba(20,20,20,.6);border-top:1px solid rgba(255,255,255,.04);flex-shrink:0}
 #c2p-sidebar .c2p-sfx-btn{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;opacity:.5;padding:0}
 #c2p-sidebar .c2p-sfx-btn:not(:disabled){opacity:1}
@@ -755,7 +798,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         <span class="c2p-typing-dots"><span></span><span></span><span></span></span>
       </div>
       <div class="c2p-sfx-bar">${SOUND_EFFECTS.map((s, i) => `<button class="c2p-sfx-btn" data-sfx="${i}" title="${s.name}" disabled><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg></button>`).join('')}</div>
-      <div class="c2p-emoji-bar">${EMOJIS.map(e => `<button class="c2p-emoji-btn" data-emoji="${e}" disabled>${e}</button>`).join('')}</div>
+      <div class="c2p-emoji-bar" id="c2p-emoji-bar"></div>
       <div id="c2p-image-preview-bar" class="c2p-image-preview-bar" style="display:none;">
         <div class="c2p-preview-info">
           <img id="c2p-preview-thumb" class="c2p-preview-thumb" src="" alt="Preview">
@@ -946,6 +989,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         if (activeReactionMsgId && !e.target.closest?.('#c2p-reaction-picker') && !e.target.closest?.('.c2p-react-btn')) {
           closeReactionPicker();
         }
+        if (!e.target.closest?.('#c2p-emoji-bar')) {
+          closeEmojiMenu();
+        }
       });
     }
 
@@ -981,6 +1027,12 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
             if (activeReactionMsgId) {
               e.preventDefault();
               closeReactionPicker();
+              return;
+            }
+            const em = document.getElementById('c2p-emoji-menu');
+            if (em && em.classList.contains('c2p-open')) {
+              e.preventDefault();
+              closeEmojiMenu();
               return;
             }
             const pb = document.getElementById('c2p-image-preview-bar');
@@ -1151,10 +1203,22 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     document.getElementById('c2p-mic-btn').addEventListener('click', startRecording);
     document.getElementById('c2p-record-cancel-btn').addEventListener('click', cancelRecording);
     document.getElementById('c2p-record-send-btn').addEventListener('click', finishAndSendRecording);
-    sidebar.querySelectorAll('.c2p-emoji-btn').forEach(btn => {
-      btn.addEventListener('mousedown', e => e.preventDefault());
-      btn.addEventListener('click', () => sendEmoji(btn.getAttribute('data-emoji')));
-    });
+    const emojiBar = document.getElementById('c2p-emoji-bar');
+    if (emojiBar) {
+      renderEmojiBar();
+      emojiBar.addEventListener('mousedown', e => e.preventDefault());
+      emojiBar.addEventListener('click', e => {
+        const btn = e.target.closest?.('button');
+        if (!btn || btn.disabled) return;
+        e.stopPropagation();
+        if (btn.classList.contains('c2p-emoji-more-btn')) {
+          toggleEmojiMenu();
+        } else if (btn.dataset.emoji) {
+          if (btn.classList.contains('c2p-emoji-menu-item')) closeEmojiMenu();
+          sendEmoji(btn.dataset.emoji);
+        }
+      });
+    }
     sidebar.querySelectorAll('.c2p-sfx-btn').forEach(btn => {
       btn.addEventListener('mousedown', e => e.preventDefault());
       btn.addEventListener('click', () => sendSoundEffect(parseInt(btn.getAttribute('data-sfx'), 10)));
@@ -1820,7 +1884,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   function setInputEnabled(on) {
     const i=document.getElementById('c2p-msg-input'),s=document.getElementById('c2p-send-btn'),g=document.getElementById('c2p-gif-btn'),m=document.getElementById('c2p-mic-btn'),n=document.getElementById('c2p-nudge-btn'),v=document.getElementById('c2p-video-btn');
     if(i)i.disabled=!on; if(s)s.disabled=!on; if(g)g.disabled=!on; if(m)m.disabled=!on; if(n)n.disabled=!on || nudgeCooldown; if(v)v.disabled=!on;
-    document.querySelectorAll('#c2p-sidebar .c2p-emoji-btn, #c2p-sidebar .c2p-sfx-btn').forEach(b=>b.disabled=!on);
+    document.querySelectorAll('#c2p-sidebar .c2p-emoji-btn, #c2p-sidebar .c2p-emoji-more-btn, #c2p-sidebar .c2p-sfx-btn').forEach(b=>b.disabled=!on);
+    if (!on) closeEmojiMenu();
     document.querySelectorAll('#c2p-sidebar .c2p-effect-item').forEach(b => {
       b.disabled = !on || (b.getAttribute('data-effect') !== 'tomato' && effectCooldown);
     });
@@ -3804,7 +3869,50 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       clearReply();
     }
   }
-  function sendEmoji(e) { if(dataChannel?.readyState==='open'){dataChannel.send(JSON.stringify({type:'emoji',emoji:e}));createFloatingEmoji(e);} }
+  function renderEmojiBar() {
+    const bar = document.getElementById('c2p-emoji-bar');
+    if (!bar) return;
+    const isDisabled = document.getElementById('c2p-msg-input')?.disabled ?? (dataChannel?.readyState !== 'open');
+    const disAttr = isDisabled ? ' disabled' : '';
+    const wasOpen = !!document.getElementById('c2p-emoji-menu')?.classList.contains('c2p-open');
+    const barEmojis = [...BASE_EMOJIS, ...recentEmojis];
+    const barSet = new Set(barEmojis);
+    const restEmojis = ALL_EMOJIS.filter(e => !barSet.has(e));
+    bar.innerHTML =
+      barEmojis.map(e => `<button type="button" class="c2p-emoji-btn" data-emoji="${e}"${disAttr}>${e}</button>`).join('') +
+      `<button type="button" id="c2p-emoji-more-btn" class="c2p-emoji-more-btn${wasOpen ? ' c2p-open' : ''}" title="More emojis" aria-label="More emojis" aria-expanded="${wasOpen}"${disAttr}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>` +
+      `<div id="c2p-emoji-menu" class="c2p-emoji-menu${wasOpen ? ' c2p-open' : ''}" role="menu" aria-label="More emojis">${restEmojis.map(e => `<button type="button" class="c2p-emoji-menu-item" data-emoji="${e}" role="menuitem">${e}</button>`).join('')}</div>`;
+  }
+  function closeEmojiMenu() {
+    const menu = document.getElementById('c2p-emoji-menu');
+    const btn = document.getElementById('c2p-emoji-more-btn');
+    if (menu) menu.classList.remove('c2p-open');
+    if (btn) {
+      btn.classList.remove('c2p-open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  }
+  function toggleEmojiMenu() {
+    const menu = document.getElementById('c2p-emoji-menu');
+    const btn = document.getElementById('c2p-emoji-more-btn');
+    if (!menu || !btn) return;
+    const nextOpen = !menu.classList.contains('c2p-open');
+    menu.classList.toggle('c2p-open', nextOpen);
+    btn.classList.toggle('c2p-open', nextOpen);
+    btn.setAttribute('aria-expanded', String(nextOpen));
+  }
+  function recordEmojiUsage(e) {
+    if (!ALL_EMOJI_SET.has(e) || BASE_EMOJI_SET.has(e)) return;
+    recentEmojis = [e, ...recentEmojis.filter(x => x !== e)].slice(0, DEFAULT_RECENT_EMOJIS.length);
+    try { setVal('recentEmojis', JSON.stringify(recentEmojis)); } catch {}
+    renderEmojiBar();
+  }
+  function sendEmoji(e) {
+    if (dataChannel?.readyState !== 'open') return;
+    dataChannel.send(JSON.stringify({ type: 'emoji', emoji: e }));
+    createFloatingEmoji(e);
+    recordEmojiUsage(e);
+  }
   function createFloatingEmoji(e) { 
     const s=document.getElementById('c2p-sidebar'); if(!s)return; 
     const el=document.createElement('div'); 
