@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.20.0
+// @version      1.20.1
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -130,7 +130,7 @@
   // ── Klipy GIF State ──
   const KLIPY_API_KEY = 'myMchPMlqDxJKpeSzJfOLCFrTpZqdqCLLF9Uf6RPKjxIPmeqxy6k5EPgo2PFivAI';
   const GIF_LIMIT = 20;
-  let gifSearchTimeout = null, currentGifPage = 1, currentGifQuery = '', isLoadingGifs = false, hasMoreGifs = true;
+  let gifSearchTimeout = null, currentGifPage = 1, currentGifQuery = '', isLoadingGifs = false, hasMoreGifs = true, gifColumnIndex = 0;
   const renderedGifIds = new Set();
 
   // ── Sync State ──
@@ -626,13 +626,14 @@
 #c2p-sidebar .c2p-klipy-header input:focus{border-color:rgba(229,9,20,.6);background:rgba(255,255,255,.1)}
 #c2p-sidebar .c2p-klipy-close{background:transparent;border:none;color:#999;font-size:14px;cursor:pointer;padding:4px 8px;border-radius:6px;transition:all .2s}
 #c2p-sidebar .c2p-klipy-close:hover{color:#fff;background:rgba(255,255,255,.1)}
-#c2p-sidebar .c2p-klipy-results{flex:1;padding:8px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:80px;gap:8px;align-content:start}
+#c2p-sidebar .c2p-klipy-results{flex:1;padding:8px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;align-items:start}
+#c2p-sidebar .c2p-gif-column{display:flex;flex-direction:column;gap:8px;min-width:0}
 #c2p-sidebar .c2p-klipy-results::-webkit-scrollbar{width:4px}
 #c2p-sidebar .c2p-klipy-results::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
 #c2p-sidebar .c2p-klipy-results.c2p-loading{display:flex;align-items:center;justify-content:center}
 #c2p-sidebar .c2p-klipy-results.c2p-loading::after{content:'';width:22px;height:22px;border:2px solid rgba(255,255,255,.15);border-top-color:#e50914;border-radius:50%;animation:c2p-twist 1s linear infinite}
 @keyframes c2p-twist{to{transform:rotate(360deg)}}
-#c2p-sidebar .c2p-gif-item{width:100%;height:80px;object-fit:cover;border-radius:6px;cursor:pointer;transition:transform .2s,box-shadow .2s;background:rgba(0,0,0,.3);user-select:none;-webkit-user-drag:none}
+#c2p-sidebar .c2p-gif-item{width:100%;height:auto;align-self:start;display:block;border-radius:6px;cursor:pointer;transition:transform .2s,box-shadow .2s;user-select:none;-webkit-user-drag:none}
 #c2p-sidebar .c2p-gif-item:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(0,0,0,.5);border:1px solid #e50914}
 #c2p-sidebar .c2p-klipy-footer{padding:4px 8px;border-top:1px solid rgba(255,255,255,.06);text-align:center;background:rgba(0,0,0,.3);font-size:10px;color:#666}
 #c2p-sidebar .c2p-modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:c2p-fadeIn .2s ease}
@@ -3903,6 +3904,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
   function recordEmojiUsage(e) {
     if (!ALL_EMOJI_SET.has(e) || BASE_EMOJI_SET.has(e)) return;
+    if (recentEmojis.includes(e)) return;
     recentEmojis = [e, ...recentEmojis.filter(x => x !== e)].slice(0, DEFAULT_RECENT_EMOJIS.length);
     try { setVal('recentEmojis', JSON.stringify(recentEmojis)); } catch {}
     renderEmojiBar();
@@ -7604,12 +7606,20 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (reset) {
       klipyResults.innerHTML = '';
       renderedGifIds.clear();
+      gifColumnIndex = 0;
     }
 
     if (gifs.length === 0 && reset) {
       klipyResults.innerHTML = '<p style="text-align:center;color:#666;font-size:11px;grid-column:1/-1;margin-top:20px;">No GIFs found.</p>';
       return;
     }
+
+    if (!klipyResults.querySelector('.c2p-gif-column')) {
+      klipyResults.innerHTML = '';
+      klipyResults.append(document.createElement('div'), document.createElement('div'));
+      klipyResults.querySelectorAll(':scope > div').forEach(column => column.classList.add('c2p-gif-column'));
+    }
+    const columns = klipyResults.querySelectorAll('.c2p-gif-column');
 
     gifs.forEach(gifData => {
       const gifKey = gifData.id ? String(gifData.id) : (gifData.url || null);
@@ -7626,7 +7636,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       img.addEventListener('click', () => {
         sendGifMessage(imageUrl);
       });
-      klipyResults.appendChild(img);
+      columns[gifColumnIndex++ % 2].appendChild(img);
     });
   }
 
