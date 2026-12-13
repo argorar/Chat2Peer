@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.20.1
+// @version      1.21.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -114,6 +114,7 @@
     { id: 'sheep', name: 'Sheep', icon: '🐑', title: 'Sheep' },
     { id: 'eyebrow', name: 'Eyebrow', icon: '🤨', title: 'Eyebrow' },
     { id: 'disgusted', name: 'Disgusted', icon: '🤢', title: 'Disgusted' },
+    { id: 'hiding', name: 'Hiding', icon: '🙈', title: 'Hiding cat' },
     { id: 'broken', name: 'Broken', icon: '💔', title: 'Broken Heart' },
     { id: 'rain', name: 'Rain', icon: '🌧️', title: 'Rain & Thunder' }
   ];
@@ -4045,6 +4046,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   let eyebrowCanvas = null;
   let disgustedAnimId = null;
   let disgustedCanvas = null;
+  let hidingAnimId = null;
+  let hidingCanvas = null;
   let brokenAnimId = null;
   let brokenCanvas = null;
   let rainAnimId = null;
@@ -5826,6 +5829,133 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     knockAnimId = requestAnimationFrame(animate);
   }
 
+  function triggerHidingEffect() {
+    const container = getEffectContainer();
+    if (!container) return;
+    if (!hidingCanvas) {
+      hidingCanvas = document.createElement('canvas');
+      hidingCanvas.className = 'c2p-hiding-canvas';
+      hidingCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483645;';
+      container.appendChild(hidingCanvas);
+    } else if (hidingCanvas.parentElement !== container) container.appendChild(hidingCanvas);
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    hidingCanvas.width = Math.floor(w * dpr);
+    hidingCanvas.height = Math.floor(h * dpr);
+    const ctx = hidingCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (hidingAnimId) cancelAnimationFrame(hidingAnimId);
+    const started = performance.now();
+    const duration = 3800;
+    const size = Math.min(190, Math.max(125, h * 0.26));
+    const y = h * 0.52;
+
+    function drawPaws(progress) {
+      if (progress <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = progress;
+      ctx.fillStyle = '#dc8509';
+      ctx.strokeStyle = '#a95f04';
+      ctx.lineWidth = Math.max(1.5, size * .018);
+      // Two little forepaws curl around the left edge before the face appears.
+      for (const side of [-1, 1]) {
+        const py = y + side * size * .72;
+        const reach = size * .34 * progress;
+        ctx.beginPath();
+        ctx.moveTo(-size * .18, py + side * size * .11);
+        ctx.quadraticCurveTo(-size * .02, py + side * size * .16, reach, py + side * size * .1);
+        ctx.quadraticCurveTo(reach + size * .1, py, reach, py - side * size * .07);
+        ctx.quadraticCurveTo(reach * .72, py - side * size * .2, reach * .35, py - side * size * .12);
+        ctx.lineTo(-size * .18, py - side * size * .1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(reach * .72, py - side * size * .13);
+        ctx.lineTo(reach * .88, py - side * size * .07);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCat(x, bob, peek, blink) {
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.rotate(Math.PI / 2);
+      ctx.globalAlpha = peek;
+      ctx.fillStyle = '#dc8509';
+      // Ears and round head, drawn as a simple orange cat inspired by the GIF.
+      ctx.beginPath();
+      ctx.moveTo(-size * .68, -size * .3);
+      ctx.quadraticCurveTo(-size * .72, -size * .58, -size * .66, -size * .88);
+      ctx.quadraticCurveTo(-size * .63, -size * .98, -size * .53, -size * .91);
+      ctx.quadraticCurveTo(-size * .37, -size * .76, -size * .25, -size * .57);
+      ctx.quadraticCurveTo(size * .08, -size * .68, size * .43, -size * .62);
+      ctx.quadraticCurveTo(size * .58, -size * .83, size * .72, -size * .87);
+      ctx.quadraticCurveTo(size * .82, -size * .9, size * .81, -size * .79);
+      ctx.quadraticCurveTo(size * .8, -size * .61, size * .69, -size * .48);
+      ctx.quadraticCurveTo(size * .98, 0, size * .64, size * .5);
+      ctx.quadraticCurveTo(0, size * .95, -size * .62, size * .47);
+      ctx.quadraticCurveTo(-size * .95, 0, -size * .68, -size * .3);
+      ctx.fill();
+      ctx.strokeStyle = '#a95f04';
+      ctx.lineWidth = Math.max(1.5, size * .018);
+      ctx.stroke();
+      // Soft inner-ear curves make the rounded tips read clearly as ears.
+      ctx.fillStyle = '#bd6d08';
+      ctx.beginPath();
+      ctx.moveTo(-size * .59, -size * .77);
+      ctx.quadraticCurveTo(-size * .53, -size * .81, -size * .38, -size * .62);
+      ctx.quadraticCurveTo(-size * .49, -size * .58, -size * .59, -size * .77);
+      ctx.moveTo(size * .55, -size * .72);
+      ctx.quadraticCurveTo(size * .66, -size * .78, size * .74, -size * .81);
+      ctx.quadraticCurveTo(size * .72, -size * .67, size * .65, -size * .55);
+      ctx.quadraticCurveTo(size * .62, -size * .64, size * .55, -size * .72);
+      ctx.fill();
+      // Eyes
+      for (const ex of [-size * .3, size * .3]) {
+        const eyeHeight = Math.max(size * .018, size * .23 * (1 - blink * .96));
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, -size * .02, size * .19, eyeHeight, 0, 0, Math.PI * 2); ctx.fill();
+        if (blink < .82) {
+          ctx.fillStyle = '#090909'; ctx.beginPath(); ctx.ellipse(ex + size * .015, -size * .01, size * .13, Math.max(size * .012, size * .17 * (1 - blink)), 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - size * .035, -size * .075, size * .045, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = '#090909'; ctx.lineWidth = Math.max(2, size * .025); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ex - size * .12, -size * .02); ctx.quadraticCurveTo(ex, size * .015, ex + size * .12, -size * .02); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#f5c38a'; ctx.beginPath(); ctx.moveTo(-size * .07, size * .2); ctx.lineTo(size * .07, size * .2); ctx.lineTo(0, size * .28); ctx.fill();
+      ctx.strokeStyle = '#23170c'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, size * .27); ctx.lineTo(0, size * .36); ctx.lineTo(-size * .13, size * .4); ctx.moveTo(0, size * .36); ctx.lineTo(size * .13, size * .4); ctx.stroke();
+      ctx.restore();
+    }
+
+    function animate(now) {
+      const t = (now - started) / duration;
+      ctx.clearRect(0, 0, w, h);
+      if (t >= 1) {
+        hidingCanvas?.remove(); hidingCanvas = null; hidingAnimId = null; return;
+      }
+      // Paws appear first, then the cat peeks out, blinks, and ducks away.
+      const smooth = (v) => { const q = Math.max(0, Math.min(1, v)); return q * q * (3 - 2 * q); };
+      const pawIn = smooth(t / .16);
+      const headIn = smooth((t - .16) / .22);
+      const headOut = 1 - smooth((t - .70) / .19);
+      const pawOut = 1 - smooth((t - .86) / .12);
+      const headProgress = Math.min(headIn, headOut);
+      const blinkIn = smooth((t - .53) / .045);
+      const blinkOut = 1 - smooth((t - .59) / .055);
+      const blink = Math.min(blinkIn, blinkOut);
+      const x = -size * .82 + headProgress * size * 1.18;
+      drawCat(x, Math.sin((now - started) / 150) * 3 * headProgress, headProgress, blink);
+      drawPaws(Math.min(pawIn, pawOut));
+      hidingAnimId = requestAnimationFrame(animate);
+    }
+    hidingAnimId = requestAnimationFrame(animate);
+  }
+
   function triggerSheepEffect() {
     const container = getEffectContainer();
     if (!container) return;
@@ -6942,6 +7072,11 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       triggerDisgustedEffect();
       displaySystemMessage('You sent disgusted.', 'disgusted');
       startEffectCooldown();
+    } else if (effectId === 'hiding') {
+      dataChannel.send(JSON.stringify({ type: 'effect', name: 'hiding' }));
+      triggerHidingEffect();
+      displaySystemMessage('You sent hiding.', 'hiding');
+      startEffectCooldown();
     } else if (effectId === 'broken') {
       dataChannel.send(JSON.stringify({ type: 'effect', name: 'broken' }));
       triggerBrokenEffect();
@@ -6987,6 +7122,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     } else if (effectName === 'disgusted') {
       triggerDisgustedEffect();
       displaySystemMessage('Peer sent you disgusted!', 'disgusted');
+    } else if (effectName === 'hiding') {
+      triggerHidingEffect();
+      displaySystemMessage('Peer sent you hiding!', 'hiding');
     } else if (effectName === 'broken') {
       triggerBrokenEffect();
       displaySystemMessage('Peer sent you a broken heart!', 'broken');
