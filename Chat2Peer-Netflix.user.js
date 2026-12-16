@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.21.0
+// @version      1.22.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -544,7 +544,21 @@
 #c2p-sidebar .c2p-emoji-menu-item:hover{background:rgba(255,255,255,.09)}
 #c2p-sidebar .c2p-emoji-menu-item:active{transform:scale(.95)}
 #c2p-sidebar .c2p-sfx-bar{display:flex;justify-content:center;gap:5px;padding:6px 10px;background:rgba(20,20,20,.6);border-top:1px solid rgba(255,255,255,.04);flex-shrink:0}
-#c2p-sidebar .c2p-sfx-btn{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;opacity:.5;padding:0}
+#c2p-sidebar #c2p-rating-btn{color:#ffcf66}
+#c2p-sidebar .c2p-rating{flex:none;padding:14px;background:linear-gradient(145deg,#30291f,#202024 60%);border:1px solid #514332;border-radius:16px;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+#c2p-sidebar .c2p-rating-title{color:#ffcf66;font-weight:600;overflow-wrap:anywhere;margin-bottom:6px}
+#c2p-sidebar .c2p-rating-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+#c2p-sidebar .c2p-rating-row span{overflow-wrap:anywhere}
+#c2p-sidebar .c2p-rating-row + .c2p-rating-row:last-child{border-top:1px solid #514332;padding-top:8px;font-weight:600}
+#c2p-sidebar .c2p-rating-row strong{color:#ffcf66;font-size:16px;white-space:nowrap}
+#c2p-sidebar .c2p-rating input[type="range"]{width:100%;margin:10px 0 0;accent-color:#ffcf66;cursor:pointer}
+#c2p-sidebar .c2p-rating-scale{display:flex;justify-content:space-between;font-size:11px;color:#bbb}
+#c2p-sidebar .c2p-rating-status{font-size:12px;color:#c4c4cc;margin-top:8px}
+#c2p-sidebar .c2p-rating button{font:inherit;cursor:pointer;background:none;border:0;color:#ccc;padding:6px 0}
+#c2p-sidebar .c2p-rating button:hover{color:white}
+#c2p-sidebar .c2p-rating .c2p-rating-send{background:#c90c16;color:white;border-radius:20px;font-weight:600;padding:7px 22px}
+#c2p-sidebar .c2p-rating .c2p-rating-send:hover{background:#e50914}
+#c2p-sidebar .c2p-sfx-btn{width:32px;height:36px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;opacity:.5;padding:0}
 #c2p-sidebar .c2p-sfx-btn:not(:disabled){opacity:1}
 #c2p-sidebar .c2p-sfx-btn:hover:not(:disabled){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2);transform:scale(1.08)}
 #c2p-sidebar .c2p-sfx-btn:active:not(:disabled){transform:scale(.92)}
@@ -799,7 +813,11 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         <span>Peer is typing</span>
         <span class="c2p-typing-dots"><span></span><span></span><span></span></span>
       </div>
-      <div class="c2p-sfx-bar">${SOUND_EFFECTS.map((s, i) => `<button class="c2p-sfx-btn" data-sfx="${i}" title="${s.name}" disabled><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg></button>`).join('')}</div>
+      <div class="c2p-sfx-bar">
+        <button type="button" class="c2p-sfx-btn" id="c2p-rating-btn" title="Start a rating poll" aria-label="Start a rating poll" disabled>
+          <svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>
+        </button>
+        ${SOUND_EFFECTS.map((s, i) => `<button class="c2p-sfx-btn" data-sfx="${i}" title="${s.name}" disabled><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg></button>`).join('')}</div>
       <div class="c2p-emoji-bar" id="c2p-emoji-bar"></div>
       <div id="c2p-image-preview-bar" class="c2p-image-preview-bar" style="display:none;">
         <div class="c2p-preview-info">
@@ -1072,14 +1090,14 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         activeSidebarInput = inputEl;
         userClickedOutside = false;
       });
-      inputEl.addEventListener('blur', () => {
+      inputEl.addEventListener('blur', (event) => {
+        // Netflix can focus a menu on hover without a preceding mousedown.
+        if (event.relatedTarget) return;
         if (activeSidebarInput === inputEl && !userClickedOutside && sidebarVisible) {
           requestAnimationFrame(() => {
             const currentActive = document.activeElement;
-            // If focus moved to another element inside sidebar (e.g. klipySearch), do not steal focus
-            if (currentActive && currentActive.closest && currentActive.closest('#c2p-sidebar')) {
-              return;
-            }
+            if (currentActive && currentActive !== document.body) return;
+            if (hoveringPlayerControls()) return;
             if (activeSidebarInput === inputEl && !userClickedOutside && sidebarVisible && !inputEl.disabled) {
               inputEl.focus();
             }
@@ -1221,7 +1239,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         }
       });
     }
-    sidebar.querySelectorAll('.c2p-sfx-btn').forEach(btn => {
+    document.getElementById('c2p-rating-btn').addEventListener('click', startRating);
+    sidebar.querySelectorAll('.c2p-sfx-btn[data-sfx]').forEach(btn => {
       btn.addEventListener('mousedown', e => e.preventDefault());
       btn.addEventListener('click', () => sendSoundEffect(parseInt(btn.getAttribute('data-sfx'), 10)));
     });
@@ -1416,6 +1435,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (sidebarVisible) {
       userClickedOutside = false;
       setTimeout(() => {
+        if (!sidebarVisible || userClickedOutside || hoveringPlayerControls()) return;
         const inp = document.getElementById('c2p-msg-input');
         if (inp && !inp.disabled) {
           activeSidebarInput = inp;
@@ -1883,11 +1903,135 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       updateScrollBottomBtn();
     }
   }
+  // The ordered chat channel gives simultaneous starts the same round number.
+  let ratingRound = 0;
+  let rating = null;
+
+  function sendRating(action, fields = {}) {
+    if (dataChannel?.readyState !== 'open') return false;
+    try {
+      dataChannel.send(JSON.stringify({ type: 'rating', round: ratingRound, action, ...fields }));
+      return true;
+    } catch (error) {
+      console.warn('[C2P] Rating send failed', error);
+      return false;
+    }
+  }
+
+  function startRating() {
+    if (rating) {
+      rating.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    const title = document.querySelector('[data-uia="video-title"]')?.innerText?.trim()
+      || document.title.replace(/\s*[-|–]?\s*Netflix$/i, '').trim() || 'Rating poll';
+    if (sendRating('open', { round: ratingRound + 1, title })) {
+      openRating(title);
+      scrollToBottom(true);
+    }
+  }
+
+  function openRating(title) {
+    ratingRound++;
+    const card = document.createElement('div');
+    card.className = 'c2p-rating';
+    card.innerHTML = `
+      <div class="c2p-rating-title"></div>
+      <div class="c2p-rating-form">
+        <div class="c2p-rating-row"><b>How many points?</b><strong></strong></div>
+        <input type="range" min="1" max="10" step="0.5" value="5.5" aria-label="How many points?">
+        <div class="c2p-rating-scale"><span>1</span><span>10</span></div>
+      </div>
+      <div class="c2p-rating-status" role="status">Scores appear after both of you vote.</div>
+      <div class="c2p-rating-row">
+        <button type="button" class="c2p-rating-cancel">Cancel poll</button>
+        <button type="button" class="c2p-rating-send">Send</button>
+      </div>`;
+    card.querySelector('.c2p-rating-title').textContent = '★ ' + title.slice(0, 160);
+    const slider = card.querySelector('input');
+    const value = card.querySelector('strong');
+    const updateValue = () => { value.textContent = slider.value + ' / 10'; };
+    slider.addEventListener('input', updateValue);
+    updateValue();
+
+    const poll = { card, status: card.querySelector('[role="status"]'), score: null, peerReady: false };
+    rating = poll;
+    const send = card.querySelector('.c2p-rating-send');
+    send.addEventListener('click', () => {
+      if (rating !== poll || poll.score !== null) return;
+      if (!sendRating('ready')) {
+        poll.status.textContent = 'Could not send your vote. Try again.';
+        return;
+      }
+      poll.score = slider.valueAsNumber;
+      card.querySelector('.c2p-rating-form').remove();
+      send.remove();
+      poll.status.textContent = 'Vote sent. Waiting for your peer…';
+      revealRatingIfReady();
+    });
+    card.querySelector('.c2p-rating-cancel').addEventListener('click', () => {
+      if (rating === poll && sendRating('cancel')) finishRating('Poll canceled.');
+    });
+    appendMsg(card);
+  }
+
+  function revealRatingIfReady() {
+    if (rating.score === null || !rating.peerReady) return;
+    // Only exchange scores once both Send buttons have been pressed.
+    if (sendRating('score', { score: rating.score, nickname: nickname.trim() })) {
+      rating.status.textContent = 'Both voted. Receiving scores…';
+      rating.card.querySelector('.c2p-rating-cancel').remove();
+    } else {
+      rating.status.textContent = 'Could not share your score. Cancel the poll and try again.';
+    }
+  }
+
+  function handleRating(d) {
+    if (d.action === 'open') {
+      if (!rating && d.round === ratingRound + 1 && typeof d.title === 'string') openRating(d.title);
+      return;
+    }
+    if (!rating || d.round !== ratingRound) return;
+    if (d.action === 'cancel') {
+      finishRating('Poll canceled.');
+    } else if (d.action === 'ready' && !rating.peerReady) {
+      rating.peerReady = true;
+      rating.status.textContent = 'Your peer voted. Send your score to see both.';
+      revealRatingIfReady();
+    } else if (d.action === 'score' && rating.peerReady && rating.score !== null
+        && typeof d.score === 'number' && d.score >= 1 && d.score <= 10 && Number.isInteger(d.score * 2)) {
+      const peer = typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname.trim().slice(0, 60) : 'Peer';
+      const mine = rating.score;
+      const average = (mine + d.score) / 2;
+      finishRating('Both voted', [['You', mine], [peer, d.score], ['Average', average]]);
+      if (mine === d.score) triggerCelebrationEffect();
+    }
+  }
+
+  function finishRating(message, scores = []) {
+    const { card, status } = rating;
+    rating = null;
+    card.replaceChildren(card.firstElementChild, status);
+    status.textContent = message;
+    for (const [name, score] of scores) {
+      const row = document.createElement('div');
+      row.className = 'c2p-rating-row';
+      row.innerHTML = '<span></span><strong></strong>';
+      row.querySelector('span').textContent = name;
+      row.querySelector('strong').textContent = score + ' / 10';
+      card.appendChild(row);
+    }
+    if (!userScrolledUp) scrollToBottom(false);
+  }
+
   function setInputEnabled(on) {
     const i=document.getElementById('c2p-msg-input'),s=document.getElementById('c2p-send-btn'),g=document.getElementById('c2p-gif-btn'),m=document.getElementById('c2p-mic-btn'),n=document.getElementById('c2p-nudge-btn'),v=document.getElementById('c2p-video-btn');
     if(i)i.disabled=!on; if(s)s.disabled=!on; if(g)g.disabled=!on; if(m)m.disabled=!on; if(n)n.disabled=!on || nudgeCooldown; if(v)v.disabled=!on;
     document.querySelectorAll('#c2p-sidebar .c2p-emoji-btn, #c2p-sidebar .c2p-emoji-more-btn, #c2p-sidebar .c2p-sfx-btn').forEach(b=>b.disabled=!on);
-    if (!on) closeEmojiMenu();
+    if (!on) {
+      closeEmojiMenu();
+      if (rating) finishRating('Poll closed. Peer disconnected.');
+    }
     document.querySelectorAll('#c2p-sidebar .c2p-effect-item').forEach(b => {
       b.disabled = !on || (b.getAttribute('data-effect') !== 'tomato' && effectCooldown);
     });
@@ -1993,9 +2137,13 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     return `${parseFloat(s.toFixed(2))}x`;
   }
 
+  function hoveringPlayerControls() {
+    return !!document.querySelector('.watch-video--bottom-controls-container:hover, [data-uia="control-episodes"]:hover, [data-uia="episodes"]:hover');
+  }
+
   // Synthetic mousemove to wake up Netflix controls & sync rendering
   function wakeNetflixUI() {
-    if (!isWatchPage()) return;
+    if (!isWatchPage() || hoveringPlayerControls()) return;
     const c = document.querySelector('.VideoContainer') || document.querySelector('.watch-video');
     if (c) {
       c.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 100, clientY: 100 }));
@@ -3129,6 +3277,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function setupDC() {
+    ratingRound = 0;
     dataChannel.onopen = () => {
       setInputEnabled(true);
       focusMsgInput();
@@ -3143,6 +3292,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         const d = JSON.parse(event.data);
         if (d.type === 'peer_disconnected') handlePeerDisconnected();
         else if (d.type === 'sync') handleSyncMessage(d);
+        else if (d.type === 'rating') handleRating(d);
         else if (d.type === 'typing') showRemoteTyping(!!d.isTyping);
         else if (d.type === 'text') { showRemoteTyping(false); displayUserMessage(d.content, 'received', false, d.nickname, false, d.replyTo, d.id, d.timestamp, d.tz); }
         else if (d.type === 'edit_text') { applyMessageEdit(d.id, d.content); }
