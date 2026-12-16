@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.22.0
+// @version      1.22.1
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -169,6 +169,13 @@
 
   // ── Focus & Input Protection State ──
   let activeSidebarInput = null, userClickedOutside = false;
+  // Keep Space's native editing behavior, but hide it from player shortcuts.
+  for (const type of ['keydown', 'keypress', 'keyup']) {
+    window.addEventListener(type, event => {
+      if (event.code !== 'Space' && event.key !== ' ') return;
+      if (event.target?.matches?.('#c2p-sidebar input[type="text"]')) event.stopImmediatePropagation();
+    }, true);
+  }
   document.addEventListener('mousedown', (e) => {
     const insideSidebar = e.target && e.target.closest && (e.target.closest('#c2p-sidebar') || e.target.closest('#c2p-toggle-btn'));
     if (!insideSidebar) {
@@ -1084,24 +1091,38 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       });
     });
 
+    let deferredInput = null;
+    function restoreInputFocus(inputEl) {
+      deferredInput = null;
+      if (!sidebarVisible || userClickedOutside || inputEl !== activeSidebarInput || inputEl.disabled) return;
+      const current = document.activeElement;
+      if (sidebar.contains(current) || current?.matches('input, textarea, [contenteditable="true"]')) return;
+      // Hover menus take focus without a click. Wait until the pointer leaves.
+      if (hoveringPlayerControls()) {
+        deferredInput = inputEl;
+        return;
+      }
+      inputEl.focus({ preventScroll: true });
+    }
+    document.addEventListener('pointerout', () => {
+      if (!deferredInput) return;
+      const input = deferredInput;
+      deferredInput = null;
+      requestAnimationFrame(() => restoreInputFocus(input));
+    }, true);
+
     function setupInputFocusProtection(inputEl) {
       if (!inputEl) return;
       inputEl.addEventListener('focus', () => {
         activeSidebarInput = inputEl;
         userClickedOutside = false;
       });
-      inputEl.addEventListener('blur', (event) => {
-        // Netflix can focus a menu on hover without a preceding mousedown.
-        if (event.relatedTarget) return;
+      inputEl.addEventListener('keydown', event => {
+        if (event.key === 'Tab') activeSidebarInput = null;
+      });
+      inputEl.addEventListener('blur', () => {
         if (activeSidebarInput === inputEl && !userClickedOutside && sidebarVisible) {
-          requestAnimationFrame(() => {
-            const currentActive = document.activeElement;
-            if (currentActive && currentActive !== document.body) return;
-            if (hoveringPlayerControls()) return;
-            if (activeSidebarInput === inputEl && !userClickedOutside && sidebarVisible && !inputEl.disabled) {
-              inputEl.focus();
-            }
-          });
+          requestAnimationFrame(() => restoreInputFocus(inputEl));
         }
       });
     }
