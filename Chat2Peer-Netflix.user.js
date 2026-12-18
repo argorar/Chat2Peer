@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.22.1
+// @version      1.23.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -552,6 +552,25 @@
 #c2p-sidebar .c2p-emoji-menu-item:active{transform:scale(.95)}
 #c2p-sidebar .c2p-sfx-bar{display:flex;justify-content:center;gap:5px;padding:6px 10px;background:rgba(20,20,20,.6);border-top:1px solid rgba(255,255,255,.04);flex-shrink:0}
 #c2p-sidebar #c2p-rating-btn{color:#ffcf66}
+#c2p-sidebar .c2p-activities{position:relative}
+#c2p-sidebar #c2p-activity-menu{position:absolute;bottom:100%;left:0;z-index:130;width:198px;padding-bottom:6px}
+#c2p-sidebar .c2p-activity-list{padding:5px;background:#202023;border:1px solid #454549;border-radius:13px;box-shadow:0 8px 24px #0008}
+#c2p-sidebar .c2p-activity-list button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#eee;cursor:pointer;font:inherit;font-size:13px;font-weight:500}
+#c2p-sidebar .c2p-activity-list button:is(:hover,:focus-visible){background:#38383c}
+#c2p-sidebar .c2p-activity-list span{width:18px;color:#ffcf66;font-size:16px}
+#c2p-sidebar .c2p-rps{flex:none;padding:14px;border:1px solid #494256;border-radius:16px;background:linear-gradient(145deg,#2c2639,#1f1f24 65%);font-size:13px;line-height:1.4}
+#c2p-sidebar .c2p-rps-title{font-size:14px;font-weight:650;color:#e0d4ff}
+#c2p-sidebar .c2p-rps-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:12px 0;font-size:12px}
+#c2p-sidebar .c2p-rps-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#c2p-sidebar .c2p-rps-score strong{font-size:18px;font-variant-numeric:tabular-nums;color:#fff}
+#c2p-sidebar .c2p-rps-status{color:#ccc7d6;font-size:12px;text-align:center;overflow-wrap:anywhere}
+#c2p-sidebar .c2p-rps-hands{display:flex;gap:6px;margin:10px 0}
+#c2p-sidebar .c2p-rps-hands>*{flex:1;min-width:0;color:#eee;text-align:center;font:inherit;font-size:12px;padding:8px 0;background:#ffffff09;border:1px solid #ffffff20;border-radius:11px}
+#c2p-sidebar .c2p-rps-hands span{display:block;font-size:26px;margin-bottom:3px}
+#c2p-sidebar .c2p-rps button{cursor:pointer}
+#c2p-sidebar .c2p-rps-hands button:is(:hover,:focus-visible),#c2p-sidebar .c2p-rps-hands .c2p-winner{background:#57416f;border-color:#cbabff}
+#c2p-sidebar .c2p-rps-action{display:block;margin:10px auto 0;padding:5px 12px;border:0;border-radius:16px;background:#ffffff0e;color:#e0d4ff;font-size:12px}
+#c2p-sidebar .c2p-rps-action:hover{background:#ffffff20}
 #c2p-sidebar .c2p-rating{flex:none;padding:14px;background:linear-gradient(145deg,#30291f,#202024 60%);border:1px solid #514332;border-radius:16px;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
 #c2p-sidebar .c2p-rating-title{color:#ffcf66;font-weight:600;overflow-wrap:anywhere;margin-bottom:6px}
 #c2p-sidebar .c2p-rating-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
@@ -821,9 +840,17 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         <span class="c2p-typing-dots"><span></span><span></span><span></span></span>
       </div>
       <div class="c2p-sfx-bar">
-        <button type="button" class="c2p-sfx-btn" id="c2p-rating-btn" title="Start a rating poll" aria-label="Start a rating poll" disabled>
-          <svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>
-        </button>
+        <div class="c2p-activities">
+          <button type="button" class="c2p-sfx-btn" id="c2p-rating-btn" aria-label="Polls and games" aria-controls="c2p-activity-menu" aria-expanded="false" disabled>
+            <svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>
+          </button>
+          <div id="c2p-activity-menu" hidden>
+            <div class="c2p-activity-list">
+              <button type="button" id="c2p-start-rating"><span aria-hidden="true">★</span>Rating poll</button>
+              <button type="button" id="c2p-start-rps"><span aria-hidden="true">✊</span>Rock Paper Scissors</button>
+            </div>
+          </div>
+        </div>
         ${SOUND_EFFECTS.map((s, i) => `<button class="c2p-sfx-btn" data-sfx="${i}" title="${s.name}" disabled><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg></button>`).join('')}</div>
       <div class="c2p-emoji-bar" id="c2p-emoji-bar"></div>
       <div id="c2p-image-preview-bar" class="c2p-image-preview-bar" style="display:none;">
@@ -1260,7 +1287,41 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         }
       });
     }
-    document.getElementById('c2p-rating-btn').addEventListener('click', startRating);
+    const activities = sidebar.querySelector('.c2p-activities');
+    const star = document.getElementById('c2p-rating-btn');
+    const menu = document.getElementById('c2p-activity-menu');
+    let menuCloseTimer;
+    activities.addEventListener('mouseenter', () => {
+      clearTimeout(menuCloseTimer);
+      setActivityMenu(true);
+    });
+    activities.addEventListener('mouseleave', () => {
+      // A diagonal path to the second option crosses the adjacent sound button.
+      menuCloseTimer = setTimeout(() => {
+        if (!menu.contains(document.activeElement)) setActivityMenu(false);
+      }, 250);
+    });
+    activities.addEventListener('focusout', e => {
+      if (!activities.contains(e.relatedTarget)) setActivityMenu(false);
+    });
+    activities.addEventListener('mousedown', e => e.preventDefault());
+    activities.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        e.stopPropagation();
+        setActivityMenu(false);
+        star.focus();
+      }
+    });
+    star.addEventListener('click', () => setActivityMenu(true));
+    document.addEventListener('pointerdown', e => {
+      if (!menu.hidden && !activities.contains(e.target)) setActivityMenu(false);
+    }, true);
+    for (const [id, start] of [['c2p-start-rating', startRating], ['c2p-start-rps', startRps]]) {
+      document.getElementById(id).addEventListener('click', () => {
+        setActivityMenu(false);
+        start();
+      });
+    }
     sidebar.querySelectorAll('.c2p-sfx-btn[data-sfx]').forEach(btn => {
       btn.addEventListener('mousedown', e => e.preventDefault());
       btn.addEventListener('click', () => sendSoundEffect(parseInt(btn.getAttribute('data-sfx'), 10)));
@@ -1484,6 +1545,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       checkUpdateOnFirstOpen();
     } else {
       activeSidebarInput = null;
+      setActivityMenu(false);
       sidebar.classList.add('c2p-hidden'); btn.classList.remove('c2p-sidebar-open');
       document.body.classList.remove('c2p-sidebar-active');
       const kc = document.getElementById('c2p-klipy-container'); if (kc) kc.style.display = 'none';
@@ -1924,6 +1986,13 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       updateScrollBottomBtn();
     }
   }
+  function setActivityMenu(open) {
+    const star = document.getElementById('c2p-rating-btn');
+    const visible = open && !star.disabled && dataChannel?.readyState === 'open';
+    document.getElementById('c2p-activity-menu').hidden = !visible;
+    star.setAttribute('aria-expanded', String(visible));
+  }
+
   // The ordered chat channel gives simultaneous starts the same round number.
   let ratingRound = 0;
   let rating = null;
@@ -2045,12 +2114,154 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (!userScrolledUp) scrollToBottom(false);
   }
 
+  // A page gets a fresh clientId on reload. Keep points across reconnects
+  // only while both pages are still open.
+  const rpsHands = ['✊', '✋', '✌️'];
+  const rpsLabels = ['Rock', 'Paper', 'Scissors'];
+  let rpsPeerId = null, rpsMine = 0, rpsTheirs = 0;
+  let rpsRound = 0, rps = null;
+
+  function sendRps(action, fields = {}) {
+    if (dataChannel?.readyState !== 'open') return false;
+    try {
+      dataChannel.send(JSON.stringify({ type: 'rps', round: rpsRound, action, ...fields }));
+      return true;
+    } catch (error) {
+      console.warn('[C2P] Game send failed', error);
+      return false;
+    }
+  }
+
+  function startRps() {
+    if (rps) {
+      rps.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    if (sendRps('open', { round: rpsRound + 1 })) {
+      openRps();
+      scrollToBottom(true);
+    }
+  }
+
+  function openRps() {
+    rpsRound++;
+    document.getElementById('c2p-rps-again')?.remove();
+    const card = document.createElement('div');
+    card.className = 'c2p-rps';
+    card.innerHTML = `
+      <div class="c2p-rps-title">Rock Paper Scissors</div>
+      <div class="c2p-rps-score" aria-label="Session score">
+        <span>You</span><strong></strong><span>Peer</span>
+      </div>
+      <div class="c2p-rps-hands"></div>
+      <div class="c2p-rps-status" role="status">Choose a hand to play.</div>
+      <button type="button" class="c2p-rps-action">Cancel round</button>`;
+    const hands = card.querySelector('.c2p-rps-hands');
+    const status = card.querySelector('[role="status"]');
+    const score = card.querySelector('strong');
+    const cancel = card.querySelector('.c2p-rps-action');
+    score.textContent = `${rpsMine} – ${rpsTheirs}`;
+    const game = { card, hands, status, score, cancel, move: null, peerReady: false };
+    rps = game;
+    rpsLabels.forEach((label, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span aria-hidden="true">${rpsHands[i]}</span>${label}`;
+      button.addEventListener('click', () => {
+        if (rps !== game || game.move !== null) return;
+        if (!sendRps('ready')) {
+          status.textContent = 'Could not send. Try again.';
+          return;
+        }
+        game.move = i;
+        hands.replaceChildren();
+        status.textContent = `${rpsHands[i]} ${label} selected. Waiting for your peer…`;
+        revealRpsIfReady();
+      });
+      hands.appendChild(button);
+    });
+    cancel.addEventListener('click', () => {
+      if (rps === game && sendRps('cancel')) closeRps('Round canceled.');
+    });
+    appendMsg(card);
+  }
+
+  function revealRpsIfReady() {
+    if (rps.move === null || !rps.peerReady) return;
+    if (sendRps('move', { move: rps.move })) {
+      rps.cancel.remove();
+      rps.status.textContent = 'Revealing hands…';
+    } else {
+      rps.status.textContent = 'Could not share your hand. Cancel the round and try again.';
+    }
+  }
+
+  function closeRps(message) {
+    rps.hands.replaceChildren();
+    rps.cancel.remove();
+    rps.status.textContent = message;
+    rps = null;
+  }
+
+  function handleRps(d) {
+    if (d.action === 'hello' && typeof d.from === 'string') {
+      if (rpsPeerId !== d.from) {
+        rpsPeerId = d.from;
+        rpsMine = rpsTheirs = 0;
+        if (rps) rps.score.textContent = '0 – 0';
+      }
+      return;
+    }
+    if (d.action === 'open') {
+      if (!rps && d.round === rpsRound + 1) openRps();
+      return;
+    }
+    if (!rps || d.round !== rpsRound) return;
+    if (d.action === 'cancel') {
+      closeRps('Round canceled.');
+    } else if (d.action === 'ready' && !rps.peerReady) {
+      rps.peerReady = true;
+      rps.status.textContent = 'Your peer is ready. Choose a hand.';
+      revealRpsIfReady();
+    } else if (d.action === 'move' && rps.peerReady && rps.move !== null
+        && Number.isInteger(d.move) && d.move >= 0 && d.move < rpsHands.length) {
+      finishRps(d.move);
+    }
+  }
+
+  function finishRps(theirs) {
+    const { card, hands, score, move } = rps;
+    // Each hand beats the preceding one in the circular list.
+    const result = (move - theirs + 3) % 3;
+    if (result === 1) rpsMine++;
+    if (result === 2) rpsTheirs++;
+    closeRps(['Tie! No points awarded.', 'You win! +1', 'Peer wins! +1'][result]);
+    score.textContent = `${rpsMine} – ${rpsTheirs}`;
+    [move, theirs].forEach((hand, i) => {
+      const tile = document.createElement('div');
+      if (result === i + 1) tile.className = 'c2p-winner';
+      tile.innerHTML = `<span aria-hidden="true">${rpsHands[hand]}</span>${rpsLabels[hand]}`;
+      hands.appendChild(tile);
+    });
+    const again = document.createElement('button');
+    again.id = 'c2p-rps-again';
+    again.type = 'button';
+    again.className = 'c2p-rps-action';
+    again.textContent = 'Play again';
+    again.addEventListener('click', startRps);
+    card.appendChild(again);
+    if (!userScrolledUp) scrollToBottom(false);
+  }
+
   function setInputEnabled(on) {
     const i=document.getElementById('c2p-msg-input'),s=document.getElementById('c2p-send-btn'),g=document.getElementById('c2p-gif-btn'),m=document.getElementById('c2p-mic-btn'),n=document.getElementById('c2p-nudge-btn'),v=document.getElementById('c2p-video-btn');
     if(i)i.disabled=!on; if(s)s.disabled=!on; if(g)g.disabled=!on; if(m)m.disabled=!on; if(n)n.disabled=!on || nudgeCooldown; if(v)v.disabled=!on;
     document.querySelectorAll('#c2p-sidebar .c2p-emoji-btn, #c2p-sidebar .c2p-emoji-more-btn, #c2p-sidebar .c2p-sfx-btn').forEach(b=>b.disabled=!on);
     if (!on) {
       closeEmojiMenu();
+      setActivityMenu(false);
+      document.getElementById('c2p-rps-again')?.remove();
+      if (rps) closeRps('Round closed. Peer disconnected.');
       if (rating) finishRating('Poll closed. Peer disconnected.');
     }
     document.querySelectorAll('#c2p-sidebar .c2p-effect-item').forEach(b => {
@@ -3299,7 +3510,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   function setupDC() {
     ratingRound = 0;
+    rpsRound = 0;
     dataChannel.onopen = () => {
+      sendRps('hello', { from: clientId });
       setInputEnabled(true);
       focusMsgInput();
       startSyncLoop();
@@ -3314,6 +3527,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         if (d.type === 'peer_disconnected') handlePeerDisconnected();
         else if (d.type === 'sync') handleSyncMessage(d);
         else if (d.type === 'rating') handleRating(d);
+        else if (d.type === 'rps') handleRps(d);
         else if (d.type === 'typing') showRemoteTyping(!!d.isTyping);
         else if (d.type === 'text') { showRemoteTyping(false); displayUserMessage(d.content, 'received', false, d.nickname, false, d.replyTo, d.id, d.timestamp, d.tz); }
         else if (d.type === 'edit_text') { applyMessageEdit(d.id, d.content); }
