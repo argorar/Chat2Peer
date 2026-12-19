@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.23.0
+// @version      1.23.4
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -18,7 +18,7 @@
 // @downloadURL  https://raw.githubusercontent.com/argorar/Chat2Peer/main/Chat2Peer-Netflix.user.js
 // @noframes
 // @run-at       document-idle
-// @icon         https://www.netflix.com/favicon.ico
+// @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEbUlEQVR4nOybz09cVRTHv+c9+WUIzjB0BlDTwowLf8SwME1MDRptVUpBiMZ0o3+DxsSl/gFujAvdauLChakzBRNqSarRpHFh/bFoXAzMNDQwDLxhKmgF5t3T8wY60OFBpzA/33ufhHeZ++4w93zvOffcue+iweVocDkPwYFk/P2PoFUbUcxnAFrTkfvEn0om7do6RoCVnr7jCvqbzBhl8AtSpRNR/p7UD0hxyu59hAYmEwyfUjoPE9MoiJ4+qC2b6kxXena6uL6hPIDxWJsRbHmNNLJGeZiJgmSNYSnDqGnjct0jQN17wGp35NgG8Tgs1ya8Iga34hBIaMx3peKPFtfXpQCZYN+zStdGLaOlg8/hbjAfEc00B/zpxJ+76+oiBFj6YQT7X9Lyro0Rce0TeYvLPDymro1IcY8ANfMAozPSwc08Lh04K914XXrSgYrDPwcWZgZ311TVA7Kh432m1jTGzOfE4JepyvrLPPBEcV3FBTCCkedJ53PMNGYSnrLqyhTSD4x86o/FdWUXwEpV2VDrq0qDFW9j8hPgUlNVBZBR/5fAl4j4st9c/br4flm6lU9VjDckTcmChE+La7ehhkiIpcTJJog56k/NTouRG/u1PbQAmVD4GSWzNkmqko88WTO/3kayx99SREkh1rkY/5XyVfen5E5bqepWKDxoamIw04i8sx+1hFlJH67KAMQ0zn3rW7yRwCE4UAArVVETn2XLaGBImvtQQ2T5e1vEn7aMbtL/i3XMzy/jiOyZBI3O8OPchHFQ3uhBWZQ0obYYMtqTMr/EAgvrU4Sbt1FGCh7wT29v16Zq+1JieRi156YY/Y0GmvSn4j+hghQ8YJPbPqul8eLev0kR1XPmpH8p+QeqREEAWaj0Vnket1LTFWIVa1Z8oT2dWEQNKAggE8s1CYgXUUFkUbIq1+8IaqLTXJuipaU11JgdD4D6nqC9j7LDc7IwuUiKY4F04oo4WQ51RMHpJc9rRk94VVZxD+OoMP8l15ieo6hvOX4NdcxOCMjeocGYlF/exoPCyImAv0g8R7FJFwKZmTk0CPesA2Q1OyGGlCTA1pcMTGmSn3ldXQyszN5CA1IQwOjue0uBPyr1O7rsr7XDARSsNboj1+XVk3A4MiFb6faHVtP8sH0pmdoJARcYbyFhHpLinXVdb5byvCMfjZUE0WmrcK8AslNlXVz/dNgTAC7HOyAB92JYlx0PYFyHm2C+bBW7QsD8eHtr2dHkV4LMX7Uo9Z712nbhb/REStpTbzQCC/E99npZAC7HEwAuxxMALscTAC7HEwAuxxMALscTAC7HEwAux1aA7ednjsI6PWpXbyuAPD+r2iGlaiFbQbYHNfbxADhPAMbvdvW2AuhkfrF1oMkpcNY0Nz63u2MrgH8hcQOK34VjoPPHlufm7e7smwW60jNRUW6okSfErb7zkOwGX9qvzX3Pw6z4TvhUi/4BNDopf3BAJsgg6hjpYzo/iTOuav/nPvVnk9mD2jf0f46WA9cvhO4AAAD//8UUjAUAAAAGSURBVAMAB8+DGyuNgM4AAAAASUVORK5CYII=
 // ==/UserScript==
 
 (function () {
@@ -4632,160 +4632,199 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       container.appendChild(fireworksCanvas);
     }
 
-    const dpr = window.devicePixelRatio || 1;
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     fireworksCanvas.width = Math.floor(w * dpr);
     fireworksCanvas.height = Math.floor(h * dpr);
     const ctx = fireworksCanvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
+    const scale = Math.min(w, h) / 720;
+    const width = w / scale;
+    const height = h / scale;
+    ctx.scale(dpr * scale, dpr * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
 
-    const PALETTES = [
-      ['#ff0055', '#ff5577', '#ff99bb', '#ffffff'],
-      ['#ffd700', '#ffea75', '#ffaa00', '#ffffff'],
-      ['#00e5ff', '#0099ff', '#70d6ff', '#ffffff'],
-      ['#00ff88', '#55ff99', '#aaffcc', '#ffffff'],
-      ['#b5179e', '#7209b7', '#f72585', '#ffffff'],
-      ['#ff4500', '#ff8c00', '#ffd700', '#ffffff']
+    const { sin, cos, PI } = Math;
+    const random = (min, max) => min + Math.random() * (max - min);
+    const clamp = t => Math.max(0, Math.min(1, t));
+
+    // Reuse soft, white-hot sparks instead of blurring every particle every frame.
+    function makeLight(color) {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 64;
+      const brush = sprite.getContext('2d');
+      const glow = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
+      glow.addColorStop(0, '#ffffff');
+      glow.addColorStop(0.10, '#fff9e4');
+      glow.addColorStop(0.20, color);
+      glow.addColorStop(0.46, color + '55');
+      glow.addColorStop(1, color + '00');
+      brush.fillStyle = glow;
+      brush.fillRect(0, 0, 64, 64);
+      return { color, sprite };
+    }
+    const gold = makeLight('#ffae35');
+    const ruby = makeLight('#ff244d');
+    const ice = makeLight('#44dfff');
+    const rose = makeLight('#ff66b1');
+    const pearl = makeLight('#fff1be');
+    function light(tint, x, y, radius, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(tint.sprite, x - radius, y - radius, 2 * radius, 2 * radius);
+    }
+
+    // All times are in seconds. Stagger the pairs, then fan out for the finale.
+    function shell(delay, x, y, radius, tint, style = 'peony') {
+      const willow = style === 'willow';
+      const ring = style === 'ring';
+      const count = willow ? 64 : ring ? 46 : 82;
+      const tilt = random(-0.6, 0.6);
+      const life = willow ? 2.12 : 1.46;
+      const stars = [];
+      for (let i = 0; i < count + 24; i++) {
+        const core = i >= count;
+        const angle = 2 * PI * (i + random(-0.36, 0.36)) / (core ? 24 : count);
+        const reach = radius * (core ? random(0.23, 0.49) :
+          ring ? random(0.97, 1.03) : random(0.62, 1.05));
+        const dx = cos(angle) * reach;
+        const dy = sin(angle) * reach * (ring && !core ? 0.64 : 1);
+        stars.push({
+          dx: dx * cos(tilt) - dy * sin(tilt),
+          dy: dx * sin(tilt) + dy * cos(tilt),
+          tint: core ? (tint === gold ? ruby : gold) : i % 8 === 0 ? pearl : tint,
+          life: life * random(0.72, 1) * (core ? 0.78 : 1),
+          weight: random(0.78, 1.24),
+          size: random(0.68, 1.26),
+          phase: random(0, PI * 2)
+        });
+      }
+      const targetX = (x + random(-0.012, 0.012)) * width;
+      const targetY = y * height;
+      return {
+        delay, tint, radius, stars, life, willow,
+        x: targetX, y: targetY,
+        startX: targetX + (0.5 - x) * width * 0.48 + random(-45, 45),
+        flight: 0.52 + (0.5 - y) * 0.65
+      };
+    }
+    const shells = [
+      shell(0,    0.26, 0.34, 178, ruby),
+      shell(0.24, 0.74, 0.31, 185, ice, 'ring'),
+      shell(0.64, 0.50, 0.26, 203, gold, 'willow'),
+      shell(1.10, 0.15, 0.45, 116, rose, 'ring'),
+      shell(1.26, 0.85, 0.42, 124, ruby),
+      shell(1.69, 0.34, 0.31, 177, ice),
+      shell(1.90, 0.65, 0.34, 168, rose, 'ring'),
+      shell(2.38, 0.50, 0.43, 146, ruby),
+      shell(2.82, 0.16, 0.36, 132, gold, 'willow'),
+      shell(2.87, 0.84, 0.36, 132, gold, 'willow'),
+      shell(3.13, 0.32, 0.43, 161, ruby),
+      shell(3.18, 0.68, 0.43, 161, ice),
+      shell(3.43, 0.50, 0.27, 228, gold, 'willow')
     ];
 
-    const rockets = [
-      { delay: 0,    x: 0.25 * w, targetY: 0.28 * h },
-      { delay: 120,  x: 0.75 * w, targetY: 0.24 * h },
-      { delay: 350,  x: 0.50 * w, targetY: 0.36 * h },
-      { delay: 580,  x: 0.18 * w, targetY: 0.22 * h },
-      { delay: 820,  x: 0.82 * w, targetY: 0.32 * h },
-      { delay: 1050, x: 0.35 * w, targetY: 0.18 * h },
-      { delay: 1250, x: 0.65 * w, targetY: 0.26 * h },
-      { delay: 1500, x: 0.22 * w, targetY: 0.38 * h },
-      { delay: 1700, x: 0.78 * w, targetY: 0.20 * h },
-      { delay: 1950, x: 0.42 * w, targetY: 0.30 * h },
-      { delay: 2150, x: 0.58 * w, targetY: 0.22 * h },
-      { delay: 2400, x: 0.30 * w, targetY: 0.16 * h },
-      { delay: 2450, x: 0.70 * w, targetY: 0.18 * h }
-    ].map(r => ({
-      delay: r.delay,
-      x: r.x + (Math.random() - 0.5) * 30,
-      y: h + 10,
-      targetY: r.targetY + (Math.random() - 0.5) * 20,
-      speed: (h - r.targetY) / 30,
-      trail: [],
-      exploded: false,
-      palette: PALETTES[Math.floor(Math.random() * PALETTES.length)]
-    }));
+    function drawRocket(shell, t) {
+      const { startX, x, y, flight } = shell;
+      // Sample the same ballistic arc behind the rocket to leave a fading fuse.
+      let lastX, lastY;
+      for (let i = 0; i < 24; i++) {
+        const u = (t - i * 0.011) / flight;
+        if (u < 0) break;
+        if (u > 1) continue;
+        const px = startX + (x - startX) * u;
+        const py = y + (height + 12 - y) * (1 - u) * (1 - 0.76 * u);
+        const fade = 1 - i / 24;
+        if (lastY !== undefined) {
+          ctx.globalAlpha = fade * fade;
+          ctx.strokeStyle = gold.color;
+          ctx.lineWidth = 2.5 * fade;
+          ctx.beginPath();
+          ctx.moveTo(lastX, lastY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+        }
+        lastX = px;
+        lastY = py;
+        light(gold, px, py, i === 0 ? 19 : 7 * fade, fade);
+        if (i > 3) light(pearl, px + sin(i * 7.3 + t * 8) * i * 0.6, py, 5, fade);
+      }
+    }
 
-    const particles = [];
+    // Drag slows the radial expansion while gravity bends the trailing sparks.
+    function drawBurst(shell, t) {
+      const { willow, x, y, radius, tint } = shell;
+      const drag = willow ? 2.35 : 3.35;
+      const gravity = willow ? 78 : 58;
+      const spread = 1 - Math.exp(-drag * t);
+      const fall = gravity * t * t;
+      const tailTime = Math.max(0, t - (willow ? 0.54 : 0.22));
+      const tailSpread = 1 - Math.exp(-drag * tailTime);
+      const tailFall = gravity * tailTime * tailTime;
+      const midTime = (t + tailTime) / 2;
+      const midSpread = 1 - Math.exp(-drag * midTime);
+      const midFall = gravity * midTime * midTime;
+      const flash = clamp(1 - t / 0.26);
+      const opening = clamp(t / 0.14);
+      light(tint, x, y, radius * (0.45 + spread), 0.16 * (1 - t / shell.life));
+      if (flash > 0) light(pearl, x, y, 72 * flash, flash);
 
-    function createExplosion(x, y, palette) {
-      const count = 110;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 6.5 + 1.8;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          alpha: 1,
-          decay: Math.random() * 0.015 + 0.010,
-          size: Math.random() * 2.5 + 2.8,
-          trail: [[x, y]]
-        });
+      for (const star of shell.stars) {
+        if (t >= star.life) continue;
+        const px = x + star.dx * spread;
+        const py = y + star.dy * spread + fall * star.weight;
+        const tx = x + star.dx * tailSpread;
+        const ty = y + star.dy * tailSpread + tailFall * star.weight;
+        const fade = opening * clamp((star.life - t) / 0.58);
+        const shimmer = 0.77 + 0.23 * sin(star.phase + t * 23);
+        const mx = x + star.dx * midSpread;
+        const my = y + star.dy * midSpread + midFall * star.weight;
+        ctx.globalAlpha = fade * (willow ? 0.52 : 0.68);
+        ctx.strokeStyle = star.tint.color;
+        ctx.lineWidth = star.size * (willow ? 1.1 : 1.45);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        // Pass through the sampled midpoint as the stream curves down.
+        ctx.quadraticCurveTo(2 * mx - (tx + px) / 2, 2 * my - (ty + py) / 2, px, py);
+        ctx.stroke();
+        light(star.tint, px, py, 9 * star.size, fade * shimmer);
+        if (willow || star.size > 1) {
+          const glitter = fade * clamp(t / 0.36);
+          light(star.tint, tx, ty, 4 * star.size, glitter * (1 - shimmer));
+          light(pearl, mx, my, 4 * star.size, glitter * shimmer);
+          if (willow) {
+            const drift = 6 * sin(star.phase);
+            light(gold, (tx + mx) / 2 + drift, (ty + my) / 2, 5, glitter * shimmer);
+            light(pearl, (mx + px) / 2 - drift, (my + py) / 2, 4, glitter * shimmer);
+          }
+        }
       }
     }
 
     if (fireworksAnimId) cancelAnimationFrame(fireworksAnimId);
-    const startTime = performance.now();
-
+    let startTime = null;
     function animate(now) {
-      const elapsed = now - startTime;
-      ctx.clearRect(0, 0, w, h);
-
-      for (let i = 0; i < rockets.length; i++) {
-        const r = rockets[i];
-        if (elapsed < r.delay || r.exploded) continue;
-
-        r.trail.push([r.x, r.y]);
-        if (r.trail.length > 5) r.trail.shift();
-
-        r.y -= r.speed;
-
-        ctx.save();
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (r.trail.length > 1) {
-          ctx.moveTo(r.trail[0][0], r.trail[0][1]);
-          for (let t = 1; t < r.trail.length; t++) {
-            ctx.lineTo(r.trail[t][0], r.trail[t][1]);
-          }
-        }
-        ctx.stroke();
-
-        ctx.fillStyle = '#fff5cc';
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        if (r.y <= r.targetY) {
-          r.exploded = true;
-          createExplosion(r.x, r.y, r.palette);
-        }
+      if (startTime === null) startTime = now;
+      const elapsed = (now - startTime) / 1000;
+      ctx.clearRect(0, 0, width, height);
+      let active = false;
+      for (const shell of shells) {
+        const t = elapsed - shell.delay;
+        const age = t - shell.flight;
+        if (age >= shell.life) continue;
+        active = true;
+        if (t < 0) continue;
+        if (age < 0.27) drawRocket(shell, t);
+        if (age >= 0) drawBurst(shell, age);
       }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.trail.push([p.x, p.y]);
-        if (p.trail.length > 4) p.trail.shift();
-
-        p.vx *= 0.96;
-        p.vy = p.vy * 0.96 + 0.06;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= p.decay;
-
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.strokeStyle = p.color;
-        ctx.fillStyle = p.color;
-        ctx.lineWidth = p.size;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (p.trail.length > 1) {
-          ctx.moveTo(p.trail[0][0], p.trail[0][1]);
-          for (let t = 1; t < p.trail.length; t++) {
-            ctx.lineTo(p.trail[t][0], p.trail[t][1]);
-          }
-        }
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size / 1.7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      const allRocketsExploded = rockets.every(r => r.exploded);
-      if ((!allRocketsExploded || particles.length > 0) && elapsed < 6500) {
+      if (active) {
         fireworksAnimId = requestAnimationFrame(animate);
       } else {
-        if (fireworksCanvas) {
-          fireworksCanvas.remove();
-          fireworksCanvas = null;
-        }
+        fireworksCanvas.remove();
+        fireworksCanvas = null;
         fireworksAnimId = null;
       }
     }
-
     fireworksAnimId = requestAnimationFrame(animate);
   }
 
@@ -4809,201 +4848,235 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     tomatoCanvas.width = Math.floor(w * dpr);
     tomatoCanvas.height = Math.floor(h * dpr);
     const ctx = tomatoCanvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(dpr, dpr);
 
-    const targetX = w * (0.42 + Math.random() * 0.16);
-    const targetY = h * (0.36 + Math.random() * 0.18);
-    const startX = targetX + (Math.random() - 0.5) * 120;
-    const startY = h + 60;
-    const flyDuration = 260; // ms
-
-    const lobeCount = 14;
-    const baseRadius = Math.min(w, h) * 0.075 + 25;
-    const lobes = [];
-    for (let i = 0; i < lobeCount; i++) {
-      const angle = (i / lobeCount) * Math.PI * 2;
-      const variance = (Math.random() * 0.5 + 0.75);
-      lobes.push({
-        angle,
-        radius: baseRadius * variance
-      });
+    const { cos, sin, PI } = Math;
+    const random = (low, high) => low + Math.random() * (high - low);
+    const clamp = t => Math.max(0, Math.min(1, t));
+    const easeOut = t => 1 - (1 - clamp(t)) ** 3;
+    function ease(t) {
+      const u = clamp(t);
+      return u * u * (3 - 2 * u);
     }
 
-    const dripCount = 5;
-    const drips = [];
-    for (let i = 0; i < dripCount; i++) {
-      const offsetAngle = Math.PI * 0.2 + (i / (dripCount - 1)) * Math.PI * 0.6;
-      const originX = Math.cos(offsetAngle) * (baseRadius * 0.75);
-      const originY = Math.sin(offsetAngle) * (baseRadius * 0.75);
-      drips.push({
-        x: originX,
-        y: originY,
-        length: 0,
-        maxLength: Math.random() * 80 + 40,
-        width: Math.random() * 4 + 3,
-        speed: Math.random() * 0.6 + 0.35
-      });
+    const targetX = w * random(0.42, 0.58);
+    const targetY = h * random(0.39, 0.49);
+    const scale = Math.min(w, h) / 720;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const startX = targetX + side * Math.min(w * 0.32, 340 * scale);
+    const flight = 460;
+    const fadeAt = 3200;
+    const lifetime = 4400;
+
+    function fill(color, path) {
+      ctx.fillStyle = color;
+      ctx.fill(path);
     }
 
-    const dropletCount = 28;
-    const droplets = [];
-    for (let i = 0; i < dropletCount; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 7 + 2.5;
-      droplets.push({
-        x: targetX,
-        y: targetY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        radius: Math.random() * 4 + 2,
-        drip: 0,
-        dripSpeed: Math.random() * 0.25 + 0.1
-      });
+    function oval(color, x, y, rx, ry, angle = 0) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, angle, 0, PI * 2);
+      ctx.fill();
+    }
+
+    const fruit = new Path2D('M0 -44 C32 -59 65 -31 60 7 C56 41 25 56 0 51 C-27 58 -61 35 -61 0 C-61 -33 -33 -57 0 -44Z');
+    const skin = ctx.createRadialGradient(-24, -26, 4, 0, 0, 62);
+    skin.addColorStop(0, '#ff9153');
+    skin.addColorStop(0.43, '#ff3d20');
+    skin.addColorStop(0.8, '#ec1014');
+    skin.addColorStop(1, '#ad0414');
+    const shine = new Path2D('M-49 -10 Q-46 -32 -24 -33 Q-19 -31 -26 -27 Q-39 -23 -44 -10 Q-48 -4 -49 -10');
+    const leaf = new Path2D('M0 3 Q-13 -6 -6 -18 Q0 -26 -2 -33 Q13 -22 6 -9 Q5 -3 0 3');
+    const stem = new Path2D('M-4 3 Q-5 -16 5 -25 L10 -21 Q2 -13 3 3Z');
+
+    const greens = ['#4b9a24', '#86c731', '#5ea624', '#3d821f', '#67b329'];
+    function drawCalyx(x, y, rotation, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.scale(size, size * 0.76);
+      oval('#a81015', 0, 5, 20, 9);
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate(PI * 0.4);
+        fill(greens[i], leaf);
+        oval('#b8df4a', -3, -15, 1.4, 7, 0.16);
+      }
+      fill('#36771b', stem);
+      oval('#c8e865', 7, -23, 3.3, 1.8, 0.65);
+      ctx.restore();
+    }
+
+    // The fruit rises in an arc while accelerating towards the viewer.
+    const flightX = t => startX + (targetX - startX) * t;
+    const flightY = t => targetY + (h + 40 * scale - targetY) * (1 - t) * (1 - 1.52 * t);
+    function drawThrow(t) {
+      const size = scale * (0.33 + 0.67 * t * t);
+      ctx.save();
+      // Keep each fading streak on the same parabola as the fruit.
+      for (const offset of [-28, 0, 28]) {
+        const tail = t - (offset === 0 ? 0.35 : 0.25);
+        const mid = (tail + t) / 2;
+        const y0 = flightY(tail) + offset * size;
+        const y1 = flightY(t) + offset * size;
+        const cy = 2 * (flightY(mid) + offset * size) - (y0 + y1) / 2;
+        const trail = ctx.createLinearGradient(flightX(tail), y0, flightX(t), y1);
+        trail.addColorStop(0, '#ff813000');
+        trail.addColorStop(1, offset === 0 ? '#ff482ace' : '#ffbc80bb');
+        ctx.beginPath();
+        ctx.moveTo(flightX(tail), y0);
+        ctx.quadraticCurveTo(flightX(mid), cy, flightX(t), y1);
+        ctx.lineWidth = size * (offset === 0 ? 6 : 2.5);
+        ctx.strokeStyle = trail;
+        ctx.stroke();
+      }
+      ctx.translate(flightX(t), flightY(t));
+      ctx.scale(size, size);
+      ctx.rotate(side * (t - 1) * 4.8);
+      fill(skin, fruit);
+      fill('#ffe7bd', shine);
+      oval('#ffefcd', -46, -1, 3, 4);
+      drawCalyx(0, -38, 0, 1);
+      ctx.restore();
+    }
+
+    // One closed outline lets the juice stretch into uneven, rounded jets.
+    const splash = new Path2D(`
+      M-38 -62
+      C-52 -91 -41 -101 -34 -87 C-20 -52 -10 -75 6 -69
+      C35 -60 35 -126 52 -115 C67 -103 17 -63 51 -57
+      C73 -53 93 -86 100 -75 C109 -61 63 -52 75 -34
+      C87 -15 136 -46 139 -28 C142 -12 83 -23 83 -3
+      C84 19 110 8 112 21 C112 32 82 17 79 32
+      C75 52 117 58 106 72 C94 85 79 45 62 58
+      C43 71 61 84 43 88 C29 91 34 66 14 75
+      C-9 85 -12 62 -28 76 C-47 89 -49 56 -65 58
+      C-87 60 -103 101 -115 86 C-126 72 -67 54 -82 36
+      C-98 18 -115 41 -120 29 C-126 15 -80 20 -86 -4
+      C-91 -24 -144 -13 -136 -32 C-129 -49 -77 -11 -69 -35
+      C-61 -55 -120 -82 -108 -95 C-95 -109 -50 -41 -38 -62Z`);
+    const juice = ctx.createRadialGradient(-20, -30, 5, 0, 8, 124);
+    juice.addColorStop(0, '#ff6729');
+    juice.addColorStop(0.48, '#fc2916');
+    juice.addColorStop(0.79, '#e30d14');
+    juice.addColorStop(1, '#c1081a');
+    const gloss = new Path2D(`
+      M-68 -8 Q-60 -36 -40 -40 Q-34 -39 -38 -34 Q-55 -25 -61 -9 Q-67 0 -68 -8
+      M3 -56 Q20 -56 29 -45 Q27 -41 19 -45 L2 -51 Q-2 -55 3 -56
+      M57 38 Q68 27 67 10 Q74 22 65 35 Q58 43 57 38
+      M-106 -90 Q-103 -95 -90 -80 Q-104 -90 -106 -90
+      M44 -106 Q53 -121 56 -108 Q52 -114 44 -106
+      M118 -31 Q136 -37 135 -28 Q130 -32 118 -31`);
+
+    const drips = [-58, -30, 4, 39, 61].map((x, i) => ({
+      x: x + random(-4, 4),
+      delay: random(140, 680),
+      length: (i % 2 ? 115 : 65) + random(0, 50),
+      width: random(4, 8),
+      duration: random(2300, 3700)
+    }));
+    const spray = Array.from({ length: 36 }, (_, i) => {
+      const angle = (i + Math.random()) * PI / 18;
+      const distance = random(120, 226);
+      return {
+        x: cos(angle) * distance, y: sin(angle) * distance * 0.86,
+        angle, radius: random(2, 7), travel: random(150, 380),
+        slide: random(8, 95)
+      };
+    });
+    const seeds = Array.from({ length: 16 }, (_, i) => {
+      const angle = (i + Math.random()) * PI / 8;
+      const radius = random(22, 72);
+      return { x: cos(angle) * radius, y: sin(angle) * radius * 0.86, angle };
+    });
+
+    function drawSplash(ms) {
+      ctx.save();
+      const burst = easeOut(ms / 130);
+      const settle = ease((ms - 100) / 220);
+      const slide = clamp(ms / lifetime);
+      for (const drop of spray) {
+        // Fast radial spray sticks to the glass, then slips under gravity.
+        const u = clamp(ms / drop.travel);
+        const travel = easeOut(u);
+        const x = drop.x * travel;
+        const y = drop.y * travel + drop.slide * slide * slide;
+        const r = drop.radius;
+        oval('#ed1916', x, y, r * (1 + 2.8 * (1 - u)), r, drop.angle);
+        if (r > 4) oval('#ffac74', x - r * 0.32, y - r * 0.35, r * 0.34, r * 0.21, -0.6);
+      }
+
+      ctx.translate(0, 16 * slide * slide);
+      ctx.scale(0.33 + burst * 0.77 - settle * 0.1, 0.26 + burst * 0.77 - settle * 0.1);
+      const puddle = new Path2D(splash);
+      const glints = new Path2D();
+      for (const drip of drips) {
+        const { x, width: r } = drip;
+        const progress = clamp((ms - drip.delay) / drip.duration);
+        const y = 54 + drip.length * progress;
+        if (y > 85) {
+          const height = Math.min(4, (y - 85) / 3);
+          glints.moveTo(x - r * 0.35, y - 2);
+          glints.ellipse(x - r * 0.35, y - 2, r * 0.23, height, 0, 0, PI * 2);
+        }
+        // Taper each run from a wide shoulder to a round, heavy tip.
+        puddle.moveTo(x - r * 2, 30);
+        puddle.lineTo(x + r * 2, 30);
+        puddle.bezierCurveTo(x + r * 2, 78, x - r * 0.2, y - 28, x + r, y);
+        puddle.arc(x, y, r, 0, PI);
+        puddle.bezierCurveTo(x + r * 0.2, y - 28, x - r * 2, 78, x - r * 2, 30);
+        puddle.closePath();
+      }
+      ctx.save();
+      ctx.translate(0, 2.6);
+      fill('#97061b', puddle);
+      ctx.restore();
+      fill(juice, puddle);
+      fill('#ffb37d', gloss);
+      fill('#ff7956', glints);
+      for (const seed of seeds) {
+        const y = seed.y + 13 * slide;
+        oval('#d81b13', seed.x, y + 1.8, 5, 2.6, seed.angle);
+        oval('#ffcf68', seed.x, y, 4.3, 2.1, seed.angle);
+      }
+      ctx.restore();
     }
 
     if (tomatoAnimId) cancelAnimationFrame(tomatoAnimId);
-    const startTime = performance.now();
-
+    let startTime = null;
     function animate(now) {
-      const elapsed = now - startTime;
-      ctx.clearRect(0, 0, w, h);
-
-      if (elapsed < flyDuration) {
-        const progress = elapsed / flyDuration;
-        const ease = progress * progress;
-        const curX = startX + (targetX - startX) * ease;
-        const curY = startY + (targetY - startY) * ease;
-        const scale = 0.25 + progress * 0.75;
-        const radius = 28 * scale;
-
-        ctx.save();
-        ctx.translate(curX, curY);
-        ctx.rotate(progress * 4);
-
-        const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
-        grad.addColorStop(0, '#ff4d4d');
-        grad.addColorStop(0.7, '#d61a1a');
-        grad.addColorStop(1, '#8f0000');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#2e7d32';
-        ctx.beginPath();
-        ctx.arc(0, -radius * 0.85, radius * 0.35, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-        tomatoAnimId = requestAnimationFrame(animate);
-      } else {
-        const splatElapsed = elapsed - flyDuration;
-        let alpha = 1;
-        if (splatElapsed > 3200) {
-          alpha = Math.max(0, 1 - (splatElapsed - 3200) / 1200);
-        }
-
-        if (alpha <= 0 || elapsed > 5500) {
-          if (tomatoCanvas) {
-            tomatoCanvas.remove();
-            tomatoCanvas = null;
-          }
-          tomatoAnimId = null;
-          return;
-        }
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        for (let i = 0; i < droplets.length; i++) {
-          const d = droplets[i];
-          d.vx *= 0.88;
-          d.vy *= 0.88;
-          d.x += d.vx;
-          d.y += d.vy + d.drip;
-          d.drip += d.dripSpeed * 0.05;
-
-          ctx.fillStyle = '#cc1818';
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.translate(targetX, targetY);
-
-        ctx.fillStyle = '#b31212';
-        for (let i = 0; i < drips.length; i++) {
-          const dr = drips[i];
-          if (dr.length < dr.maxLength) {
-            dr.length += dr.speed;
-          }
-          ctx.beginPath();
-          ctx.arc(dr.x, dr.y + dr.length, dr.width * 0.8, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.rect(dr.x - dr.width / 2, dr.y, dr.width, dr.length);
-          ctx.fill();
-        }
-
-        ctx.beginPath();
-        const first = lobes[0];
-        ctx.moveTo(Math.cos(first.angle) * first.radius, Math.sin(first.angle) * first.radius);
-        for (let i = 1; i <= lobeCount; i++) {
-          const prev = lobes[(i - 1) % lobeCount];
-          const curr = lobes[i % lobeCount];
-          const cpAngle = (prev.angle + curr.angle) / 2;
-          const cpRadius = (prev.radius + curr.radius) * 0.55;
-          ctx.quadraticCurveTo(
-            Math.cos(cpAngle) * cpRadius,
-            Math.sin(cpAngle) * cpRadius,
-            Math.cos(curr.angle) * curr.radius,
-            Math.sin(curr.angle) * curr.radius
-          );
-        }
-        ctx.closePath();
-
-        const splatGrad = ctx.createRadialGradient(0, 0, baseRadius * 0.2, 0, 0, baseRadius * 1.1);
-        splatGrad.addColorStop(0, '#e52222');
-        splatGrad.addColorStop(0.65, '#b81414');
-        splatGrad.addColorStop(1, '#780505');
-        ctx.fillStyle = splatGrad;
-        ctx.fill();
-
-        ctx.fillStyle = '#6b0000';
-        for (let s = 0; s < 7; s++) {
-          const sa = (s / 7) * Math.PI * 2;
-          const sr = baseRadius * 0.45;
-          ctx.beginPath();
-          ctx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = 3.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(-baseRadius * 0.25, -baseRadius * 0.25, baseRadius * 0.4, Math.PI * 0.8, Math.PI * 1.4);
-        ctx.stroke();
-
-        ctx.fillStyle = '#2e7d32';
-        ctx.beginPath();
-        for (let p = 0; p < 5; p++) {
-          const pa = (p / 5) * Math.PI * 2 - Math.PI / 2;
-          const outerR = baseRadius * 0.32;
-          const innerR = baseRadius * 0.12;
-          ctx.lineTo(Math.cos(pa) * outerR, Math.sin(pa) * outerR);
-          ctx.lineTo(Math.cos(pa + Math.PI / 5) * innerR, Math.sin(pa + Math.PI / 5) * innerR);
-        }
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-        tomatoAnimId = requestAnimationFrame(animate);
+      if (startTime === null) startTime = now;
+      const ms = now - startTime - flight;
+      if (ms >= lifetime) {
+        tomatoCanvas.remove();
+        tomatoCanvas = null;
+        tomatoAnimId = null;
+        return;
       }
+      tomatoCanvas.style.opacity = 1 - ease((ms - fadeAt) / (lifetime - fadeAt));
+      ctx.clearRect(0, 0, w, h);
+      if (ms < 0) {
+        drawThrow(1 + ms / flight);
+      } else {
+        ctx.save();
+        ctx.translate(targetX, targetY);
+        ctx.scale(scale, scale);
+        drawSplash(ms);
+        const squash = ease(ms / 105);
+        if (squash < 1) {
+          ctx.save();
+          ctx.globalAlpha = 1 - squash;
+          ctx.scale(1 + 0.45 * squash, 1 - 0.6 * squash);
+          fill(skin, fruit);
+          fill('#ffe7bd', shine);
+          ctx.restore();
+        }
+        const spin = easeOut(ms / 480);
+        drawCalyx(side * 19 * spin, -38 + 32 * spin + 30 * (ms / lifetime) ** 2, side * spin * 4, 1 - spin * 0.16);
+        ctx.restore();
+      }
+      tomatoAnimId = requestAnimationFrame(animate);
     }
-
     tomatoAnimId = requestAnimationFrame(animate);
   }
 
@@ -5029,398 +5102,241 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(dpr, dpr);
 
+    // Draw in the couple's local coordinates. Fade the finished image once, so
+    // overlapping opaque shapes never show through clothing or cast joint shadows.
     const scale = Math.min(w, h) * 0.0017;
     const baseY = h * 0.82;
-    const sparks = [];
+    const spacing = Math.max(88, w * 0.1 / scale);
+    const pi = Math.PI;
+    const { sin, cos } = Math;
+    const mix = (a, b, t) => a + (b - a) * t;
+    function ease(a, b, t) {
+      const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
+      return u * u * (3 - 2 * u);
+    }
 
-    // Tapered anatomical limb segment (rounded capsule)
-    function drawSegment(x1, y1, x2, y2, r1, r2) {
-      const angle = Math.atan2(y2 - y1, x2 - x1);
-      const perp = angle + Math.PI / 2;
-      const dx1 = Math.cos(perp) * r1;
-      const dy1 = Math.sin(perp) * r1;
-      const dx2 = Math.cos(perp) * r2;
-      const dy2 = Math.sin(perp) * r2;
+    ctx.translate(w / 2, baseY);
+    ctx.scale(scale, scale);
+    const suit = { dress: false, skin: '#e8ad80', hair: '#322630', shoes: '#211c26' };
+    const gown = { dress: true, skin: '#ffcb9e', hair: '#5a291d', shoes: '#c21328' };
+    const shirt = '#ef1725';
+    const sparkle = new Path2D('M0 -6 Q1 -1 4 0 Q1 1 0 6 Q-1 1 -4 0 Q-1 -1 0 -6Z');
 
+    function fill(color, d) {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(d));
+    }
+
+    function oval(color, x, y, rx, ry) {
+      ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(x1, y1, r1, perp, perp + Math.PI);
-      ctx.lineTo(x2 - dx2, y2 - dy2);
-      ctx.arc(x2, y2, r2, perp + Math.PI, perp);
-      ctx.lineTo(x1 + dx1, y1 + dy1);
-      ctx.closePath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, pi * 2);
       ctx.fill();
     }
 
-    // 70s Disco Bell-bottom pant leg with flared hem
-    function drawBellBottom(kx, ky, ax, ay, kr, ar) {
-      const angle = Math.atan2(ay - ky, ax - kx);
-      const perp = angle + Math.PI / 2;
-      const dx1 = Math.cos(perp) * kr;
-      const dy1 = Math.sin(perp) * kr;
-      const dx2 = Math.cos(perp) * ar;
-      const dy2 = Math.sin(perp) * ar;
-
-      ctx.beginPath();
-      ctx.moveTo(kx - dx1, ky - dy1);
-      ctx.quadraticCurveTo((kx + ax) / 2 - dx1 * 0.65, (ky + ay) / 2 - dy1 * 0.65, ax - dx2, ay - dy2);
-      ctx.quadraticCurveTo(ax, ay + ar * 0.25, ax + dx2, ay + dy2);
-      ctx.quadraticCurveTo((kx + ax) / 2 + dx1 * 0.65, (ky + ay) / 2 + dy1 * 0.65, kx + dx1, ky + dy1);
-      ctx.closePath();
-      ctx.fill();
+    function drawHead({ dress, skin: face, hair: locks }, tilt) {
+      ctx.save();
+      ctx.translate(0, -56);
+      ctx.rotate(tilt);
+      ctx.translate(0, -21);
+      // The jaw tapers directly into the neck.
+      fill(face, 'M-14 -4 Q-14 -16 0 -16 T14 -4 C14 5 11 11 6 14 Q4 16 6 25 L0 30 -6 25 Q-4 16 -6 14 C-11 11 -14 5 -14 -4Z');
+      for (const side of [-1, 1]) {
+        oval(face, 13 * side, 2, 2.6, 4);
+        if (dress) oval('#ffe493', 14 * side, 8, 2, 3.3);
+      }
+      if (dress) {
+        fill(locks, 'M-15 4 Q-21 -19 -4 -20 C13 -25 20 -10 15 6 Q6 -1 3 -11 Q0 -5 -12 -4Z');
+        fill('#884628', 'M-14 -9 Q-11 -19 1 -17 Q-8 -16 -14 -9');
+      } else {
+        fill(locks, 'M-14 6 Q-19 3 -17 -4 C-23 -9 -18 -19 -12 -18 Q-8 -26 0 -22 Q8 -27 13 -19 C20 -19 22 -9 17 -5 Q20 3 13 6 L11 -7 Q6 -5 1 -9 Q-5 -5 -11 -7Z');
+        fill('#473845', 'M-15 -12 Q-14 -18 -9 -16 Q-5 -22 1 -18 Q-8 -18 -15 -12');
+      }
+      // Disco shades, bridge and smile.
+      fill('#241b25', 'M-13 -3 Q-8 -5 -1 -3 H1 Q8 -5 13 -3 Q13 5 7 5 Q2 5 1 -1 H-1 Q-2 5 -7 5 Q-13 5 -13 -3Z');
+      fill('#95828a', 'M-10 -2 h4 l-4 4Z M4 -2 h4 l-4 4Z');
+      fill('#fff6eb', 'M-5 8 Q0 10 5 8 Q0 14 -5 8');
+      ctx.restore();
     }
 
-    function emitSpark(x, y, color) {
-      if (sparks.length > 50) return;
-      sparks.push({
-        x: x + (Math.random() - 0.5) * 8,
-        y: y + (Math.random() - 0.5) * 8,
-        vx: (Math.random() - 0.5) * 1.5,
-        vy: -Math.random() * 2 - 0.5,
-        alpha: 1,
-        size: Math.random() * 3 + 2,
-        color
+    function drawLegs({ dress, shoes, skin }, hipX, hipY, step, bounce) {
+      // Keep the supporting foot planted. The free foot lifts and taps out.
+      const stride = dress ? 18 : 26;
+      const feet = [-1, 1].map(side => {
+        const lift = Math.max(0, side * step) ** 2;
+        const x = side * (stride + 9 * lift) - hipX;
+        const y = -hipY - 8 * lift;
+        const knee = x * 0.55 + side * (7 - 5 * bounce) - 5 * step;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(side, 1);
+        ctx.rotate(0.2 * lift);
+        fill(shoes, dress
+          ? 'M-6 -3 Q1 0 5 -2 L14 3 Q17 7 12 7 H3 L-3 2 -4 7 H-6Z'
+          : 'M-12 -6 H9 Q11 -2 18 0 Q22 2 21 7 H-12Z');
+        ctx.restore();
+        return { x, y, knee };
       });
+
+      if (dress) {
+        for (const { x, y, knee } of feet) {
+          const upper = x < 0 ? -9 : 9;
+          fill(skin, `M${upper - 9} 6 Q${knee - 7} 26 ${knee - 7} 43
+            C${knee - 9} 56 ${x - 3} ${y - 14} ${x - 4} ${y}
+            Q${x} ${y + 3} ${x + 4} ${y}
+            C${x + 3} ${y - 14} ${knee + 9} 56 ${knee + 7} 43
+            Q${knee + 7} 26 ${upper + 9} 6Z`);
+        }
+      } else {
+        // One continuous outline from the waistband through both flared hems.
+        const [l, r] = feet;
+        fill('#fff8ed', `M-17 -5 C-22 5 ${l.knee - 10} 30 ${l.knee - 10} 43
+          Q${l.knee - 10} 60 ${l.x - 18} ${l.y}
+          Q${l.x} ${l.y + 4} ${l.x + 17} ${l.y}
+          Q${l.knee + 10} 59 ${l.knee + 10} 43
+          Q${l.knee + 10} 29 -2 14 Q0 11 2 14
+          Q${r.knee - 10} 29 ${r.knee - 10} 43
+          Q${r.knee - 10} 59 ${r.x - 17} ${r.y}
+          Q${r.x} ${r.y + 4} ${r.x + 18} ${r.y}
+          Q${r.knee + 10} 60 ${r.knee + 10} 43
+          C${r.knee + 10} 30 22 5 17 -5Z`);
+      }
     }
 
-    function drawMan(cx, cy, beat, phrase) {
-      const hipSway = Math.sin(beat * Math.PI * 0.5) * 14 * scale;
-      const bounce = Math.abs(Math.sin(beat * Math.PI)) * 12 * scale;
-      const rootX = cx + hipSway * 0.4;
-      const rootY = cy - bounce;
-
-      // Contact shadow
-      ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(cx + hipSway * 0.2, baseY + 6 * scale, 45 * scale, 10 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = 8 * scale;
-
-      const manSkin = '#e8b28a';
-      const manHair = '#141419';
-      const manShirt = '#e50914';
-      const manPants = '#f8fafc';
-      const manShoes = '#111116';
-
-      const hipX = rootX;
-      const hipY = rootY - 75 * scale;
-      const chestX = rootX + hipSway * 0.4;
-      const chestY = hipY - 55 * scale;
-
-      // Legs & Bell-Bottoms (Pants)
-      const lHip = hipX - 12 * scale;
-      const rHip = hipX + 12 * scale;
-
-      const lKneeSwing = Math.sin(beat * Math.PI) * 0.25;
-      const rKneeSwing = -Math.sin(beat * Math.PI) * 0.25;
-
-      const lKneeX = lHip - 8 * scale + Math.sin(lKneeSwing) * 30 * scale;
-      const lKneeY = hipY + 42 * scale;
-      const rKneeX = rHip + 8 * scale + Math.sin(rKneeSwing) * 30 * scale;
-      const rKneeY = hipY + 42 * scale;
-
-      const lAnkleX = lKneeX - 4 * scale;
-      const lAnkleY = baseY;
-      const rAnkleX = rKneeX + 6 * scale;
-      const rAnkleY = baseY - bounce * 0.3;
-
-      // Pants (Thighs & Bell-Bottom Calves)
-      ctx.fillStyle = manPants;
-      drawSegment(lHip, hipY, lKneeX, lKneeY, 13 * scale, 10 * scale);
-      drawSegment(rHip, hipY, rKneeX, rKneeY, 13 * scale, 10 * scale);
-      drawBellBottom(lKneeX, lKneeY, lAnkleX, lAnkleY, 10 * scale, 22 * scale);
-      drawBellBottom(rKneeX, rKneeY, rAnkleX, rAnkleY, 10 * scale, 22 * scale);
-
-      // Platform Shoes
-      ctx.fillStyle = manShoes;
-      ctx.beginPath();
-      ctx.ellipse(lAnkleX + 4 * scale, lAnkleY + 4 * scale, 14 * scale, 6 * scale, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(rAnkleX + 6 * scale, rAnkleY + 4 * scale, 14 * scale, 6 * scale, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Shirt / Torso
-      ctx.fillStyle = manShirt;
-      ctx.beginPath();
-      ctx.moveTo(chestX - 22 * scale, chestY);
-      ctx.lineTo(chestX + 22 * scale, chestY);
-      ctx.lineTo(hipX + 16 * scale, hipY);
-      ctx.lineTo(hipX - 16 * scale, hipY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Open chest / collar cut accent showing skin
-      ctx.fillStyle = manSkin;
-      ctx.beginPath();
-      ctx.moveTo(chestX - 8 * scale, chestY);
-      ctx.lineTo(chestX + 8 * scale, chestY);
-      ctx.lineTo(chestX, chestY + 24 * scale);
-      ctx.closePath();
-      ctx.fill();
-
-      // Head & Black Hair
-      const headX = chestX + hipSway * 0.2;
-      const headY = chestY - 26 * scale;
-      const headR = 14 * scale;
-
-      // Neck (Skin)
-      ctx.fillStyle = manSkin;
-      drawSegment(chestX, chestY, headX, headY, 6 * scale, 6 * scale);
-
-      // Face silhouette (Skin)
-      ctx.beginPath();
-      ctx.arc(headX, headY, headR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 70s Feathered Hair (Black)
-      ctx.fillStyle = manHair;
-      ctx.beginPath();
-      ctx.arc(headX, headY - 3 * scale, headR * 1.2, Math.PI * 0.85, Math.PI * 2.15);
-      ctx.quadraticCurveTo(headX + headR * 1.35, headY + headR * 0.45, headX + headR * 0.85, headY + 2 * scale);
-      ctx.quadraticCurveTo(headX, headY - headR * 0.3, headX - headR * 0.85, headY + 2 * scale);
-      ctx.quadraticCurveTo(headX - headR * 1.35, headY + headR * 0.45, headX - headR * 1.15, headY - 2 * scale);
-      ctx.closePath();
-      ctx.fill();
-
-      // Arms: Poses depend on phrase
-      const lShoulderX = chestX - 22 * scale;
-      const lShoulderY = chestY + 4 * scale;
-      const rShoulderX = chestX + 22 * scale;
-      const rShoulderY = chestY + 4 * scale;
-
-      let rElbowX, rElbowY, rHandX, rHandY;
-      let lElbowX, lElbowY, lHandX, lHandY;
-
-      if (phrase < 4) {
-        // Move 1: Saturday Night Fever Iconic Disco Sky Point!
-        const pointStep = phrase % 2;
-        const isHigh = pointStep < 1.25;
-        const rArmTargetAngle = isHigh ? -Math.PI * 0.38 : Math.PI * 0.22;
-
-        rElbowX = rShoulderX + Math.cos(rArmTargetAngle) * 32 * scale;
-        rElbowY = rShoulderY + Math.sin(rArmTargetAngle) * 32 * scale;
-        rHandX = rElbowX + Math.cos(rArmTargetAngle) * 34 * scale;
-        rHandY = rElbowY + Math.sin(rArmTargetAngle) * 34 * scale;
-
-        // Left hand on hip
-        lElbowX = lShoulderX - 22 * scale;
-        lElbowY = lShoulderY + 24 * scale;
-        lHandX = hipX - 16 * scale;
-        lHandY = hipY;
-
-        if (isHigh) emitSpark(rHandX, rHandY, '#ffdd55');
+    function drawOutfit({ dress, skin }, swing, fabric) {
+      if (dress) {
+        fill(skin, 'M-17 -57 Q0 -59 17 -57 L16 -43 H-16Z');
+        // Bodice, waist and moving skirt share one seamless silhouette.
+        fill(fabric, `M-17 -44 Q-11 -45 -10 -53 L0 -47 10 -53 Q11 -45 17 -44
+          C18 -39 12 -35 13 -26 C14 -9 ${32 + swing} 16 ${38 + swing} 40
+          Q${swing} 52 ${swing - 38} 40 C${swing - 32} 16 -14 -9 -13 -26
+          C-12 -35 -18 -39 -17 -44Z`);
+        fill('#ffdb6c', `M-10 -4 Q${swing - 19} 25 ${swing - 26} 40 L${swing - 19} 41Z`);
+        fill('#bd481f', 'M-13 -26 Q0 -23 13 -26 L14 -21 Q0 -18 -14 -21Z');
+        oval('#ffe798', 0, -22, 3.5, 3.5);
       } else {
-        // Move 2: Funky Disco Hand Roll
-        const rollAngle = beat * Math.PI * 2;
-        const rollCenterY = chestY + 16 * scale;
-
-        rElbowX = rShoulderX + 16 * scale;
-        rElbowY = chestY + 20 * scale;
-        rHandX = chestX + Math.cos(rollAngle) * 16 * scale;
-        rHandY = rollCenterY + Math.sin(rollAngle) * 14 * scale;
-
-        lElbowX = lShoulderX - 16 * scale;
-        lElbowY = chestY + 20 * scale;
-        lHandX = chestX + Math.cos(rollAngle + Math.PI) * 16 * scale;
-        lHandY = rollCenterY + Math.sin(rollAngle + Math.PI) * 14 * scale;
-
-        emitSpark(rHandX, rHandY, '#ffdd55');
+        fill(fabric, 'M-24 -52 Q-20 -60 0 -58 Q20 -60 24 -52 C26 -40 15 -19 18 1 Q0 4 -18 1 C-15 -19 -26 -40 -24 -52Z');
+        fill(skin, 'M-7 -58 L0 -34 7 -58Z');
+        fill('#ff6558', 'M-8 -60 L-16 -47 -8 -49 0 -34 8 -49 16 -47 8 -60 0 -39Z');
+        fill('#30232b', 'M-18 -3 H18 V3 H-18Z');
+        fill('#ffc84a', 'M-5 -4 H5 V4 H-5Z');
       }
+    }
 
-      // Shirt sleeves on arms
-      ctx.fillStyle = manShirt;
-      drawSegment(lShoulderX, lShoulderY, lElbowX, lElbowY, 9 * scale, 7 * scale);
-      drawSegment(lElbowX, lElbowY, lHandX, lHandY, 7 * scale, 5 * scale);
-      drawSegment(rShoulderX, rShoulderY, rElbowX, rElbowY, 9 * scale, 7 * scale);
-      drawSegment(rElbowX, rElbowY, rHandX, rHandY, 7 * scale, 5 * scale);
+    // A single tapered path follows both bones and rounds the bend at the elbow.
+    // a and b are absolute directions in shoulder space, mirrored for the left arm.
+    function drawArm({ dress, skin }, side, a, b, point, beat) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(dress ? 16 : 20, -51);
+      const length = dress ? 29 : 32;
+      const ex = length * cos(a), ey = length * sin(a);
+      const x = ex + length * cos(b), y = ey + length * sin(b);
+      const upper = dress ? 6 : 8;
+      const wrist = dress ? 3.6 : 5.4;
+      const bend = (upper + wrist) / 2;
+      const mid = (a + b) / 2;
+      const radius = Math.min(length * 0.65, bend / cos((a - b) / 2));
 
-      // Hands (Skin)
-      ctx.fillStyle = manSkin;
+      if (dress) {
+        ctx.fillStyle = skin;
+      } else {
+        // Start with the torso color in either arm's rotated coordinate system.
+        const sleeve = ctx.createLinearGradient(0, 0, ex, ey);
+        sleeve.addColorStop(0.3, shirt);
+        sleeve.addColorStop(1, '#c30d1b');
+        ctx.fillStyle = sleeve;
+      }
       ctx.beginPath();
-      ctx.arc(rHandX, rHandY, 6 * scale, 0, Math.PI * 2);
-      ctx.arc(lHandX, lHandY, 6 * scale, 0, Math.PI * 2);
+      ctx.arc(0, 0, upper, a + pi / 2, a + 1.5 * pi);
+      for (const sign of [-1, 1]) {
+        const start = sign < 0 ? a : b;
+        const end = sign < 0 ? b : a;
+        if (end > start) {
+          // Follow the outside of the joint, even when the arm folds tightly.
+          ctx.arc(ex, ey, bend, start + sign * pi / 2, end + sign * pi / 2);
+        } else {
+          const vx = ex - sign * sin(mid) * radius;
+          const vy = ey + sign * cos(mid) * radius;
+          ctx.lineTo(vx + sign * 6 * cos(start), vy + sign * 6 * sin(start));
+          ctx.quadraticCurveTo(vx, vy, vx - sign * 6 * cos(end), vy - sign * 6 * sin(end));
+        }
+        if (sign < 0) {
+          ctx.lineTo(x + wrist * sin(b), y - wrist * cos(b));
+          ctx.lineTo(x - wrist * sin(b), y + wrist * cos(b));
+        }
+      }
+      ctx.closePath();
       ctx.fill();
 
+      ctx.translate(x, y);
+      ctx.rotate(b);
+      if (!dress) fill('#ff6558', 'M-5 -5.5 H0 V5.5 H-5Z');
+      const finger = 9 + 8 * point;
+      fill(skin, `M-1 -3 Q3 -8 5 -5 L${finger} -5 Q${finger + 3} -3 ${finger} -2
+        L9 -2 Q11 5 5 5 Q1 5 -1 3Z`);
+      // A few glints follow the raised hand. Their timing is independent of FPS.
+      if (b < -0.5) {
+        ctx.translate(finger + 6, -3);
+        ctx.rotate(-b);
+        ctx.fillStyle = '#ffdf72';
+        for (let i = 0; i < 3; i++) {
+          const t = (beat + i / 3) % 1;
+          const size = sin(t * pi) * ease(0.5, 1, -b);
+          ctx.save();
+          ctx.translate((i - 1) * (8 + 7 * t), -20 * t);
+          ctx.scale(size, size);
+          ctx.fill(sparkle);
+          ctx.restore();
+        }
+      }
       ctx.restore();
     }
 
-    function drawWoman(cx, cy, beat, phrase) {
-      const hipSway = -Math.sin(beat * Math.PI * 0.5) * 16 * scale;
-      const bounce = Math.abs(Math.sin((beat + 0.5) * Math.PI)) * 12 * scale;
-      const rootX = cx + hipSway * 0.5;
-      const rootY = cy - bounce;
-
-      // Contact shadow
-      ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(cx + hipSway * 0.3, baseY + 6 * scale, 40 * scale, 9 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    function drawDancer(cx, dancer, beat, secondMove) {
+      const { dress } = dancer;
+      const phase = (beat + (dress ? 0.5 : 0)) * pi;
+      const step = sin(phase);
+      const bounce = step * step;
+      const sway = (dress ? -1 : 1) * sin(beat * pi / 2);
+      const hipX = sway * 8;
+      const hipY = -79 - bounce * 7;
+      const swing = dress ? -sway * 5 + sin(phase - 0.6) * 5 : 0;
+      const tilt = -0.10 * sway + 0.035 * step;
+      const roll = beat * pi * 2;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = 8 * scale;
+      ctx.translate(cx, 0);
+      oval('rgba(0,0,0,0.32)', 0, 7, dress ? 38 : 47, 6);
+      ctx.translate(hipX, hipY);
+      drawLegs(dancer, hipX, hipY, step, bounce);
 
-      const womanSkin = '#fcd0a1';
-      const womanHair = '#563217';
-      const womanHairDark = '#43240f';
-      const womanDressGrad = ctx.createLinearGradient(rootX - 40 * scale, rootY - 120 * scale, rootX + 40 * scale, rootY);
-      womanDressGrad.addColorStop(0, '#ffb703');
-      womanDressGrad.addColorStop(1, '#fb8500');
-      const womanHeels = '#d90429';
-
-      const hipX = rootX;
-      const hipY = rootY - 75 * scale;
-      const waistX = rootX + hipSway * 0.3;
-      const waistY = hipY - 26 * scale;
-      const chestX = rootX + hipSway * 0.6;
-      const chestY = waistY - 26 * scale;
-
-      // Head position
-      const headX = chestX + hipSway * 0.2;
-      const headY = chestY - 24 * scale;
-      const headR = 12 * scale;
-
-      // Long Hair (Back layer in background, behind clothes and body)
-      const hairLag = Math.sin((beat - 0.3) * Math.PI * 0.5) * 16 * scale;
-      ctx.fillStyle = womanHairDark;
-      ctx.beginPath();
-      ctx.arc(headX, headY - 2 * scale, headR * 1.3, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.quadraticCurveTo(headX + headR * 1.6 + hairLag, headY + 30 * scale, headX + headR * 0.6 + hairLag, headY + 55 * scale);
-      ctx.quadraticCurveTo(headX - headR * 0.5 + hairLag, headY + 35 * scale, headX - headR * 1.2, headY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Legs (Skin)
-      const lHip = hipX - 10 * scale;
-      const rHip = hipX + 10 * scale;
-
-      const lLegPhase = Math.sin((beat + 0.5) * Math.PI) * 0.3;
-      const rLegPhase = -Math.sin((beat + 0.5) * Math.PI) * 0.3;
-
-      const lKneeX = lHip - 4 * scale + Math.sin(lLegPhase) * 26 * scale;
-      const lKneeY = hipY + 40 * scale;
-      const rKneeX = rHip + 4 * scale + Math.sin(rLegPhase) * 26 * scale;
-      const rKneeY = hipY + 40 * scale;
-
-      const lAnkleX = lKneeX - 3 * scale;
-      const lAnkleY = baseY - bounce * 0.2;
-      const rAnkleX = rKneeX + 5 * scale;
-      const rAnkleY = baseY;
-
-      // Slender legs (Skin)
-      ctx.fillStyle = womanSkin;
-      drawSegment(lHip, hipY, lKneeX, lKneeY, 10 * scale, 8 * scale);
-      drawSegment(rHip, hipY, rKneeX, rKneeY, 10 * scale, 8 * scale);
-      drawSegment(lKneeX, lKneeY, lAnkleX, lAnkleY, 8 * scale, 5 * scale);
-      drawSegment(rKneeX, rKneeY, rAnkleX, rAnkleY, 8 * scale, 5 * scale);
-
-      // Dancing High Heels
-      ctx.fillStyle = womanHeels;
-      ctx.beginPath();
-      ctx.ellipse(lAnkleX + 3 * scale, lAnkleY + 3 * scale, 10 * scale, 4 * scale, 0.1, 0, Math.PI * 2);
-      ctx.ellipse(rAnkleX + 4 * scale, rAnkleY + 3 * scale, 10 * scale, 4 * scale, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flowing Disco Dress
-      ctx.fillStyle = womanDressGrad;
-      const skirtLag = Math.sin((beat - 0.2) * Math.PI) * 14 * scale;
-      ctx.beginPath();
-      ctx.moveTo(waistX - 12 * scale, waistY);
-      ctx.lineTo(waistX + 12 * scale, waistY);
-      ctx.quadraticCurveTo(hipX + 28 * scale + skirtLag, hipY + 18 * scale, hipX + 32 * scale + skirtLag, hipY + 38 * scale);
-      ctx.quadraticCurveTo(hipX + skirtLag, hipY + 44 * scale, hipX - 32 * scale + skirtLag, hipY + 38 * scale);
-      ctx.quadraticCurveTo(hipX - 28 * scale + skirtLag, hipY + 18 * scale, waistX - 12 * scale, waistY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Fitted Bodice
-      ctx.beginPath();
-      ctx.moveTo(chestX - 16 * scale, chestY);
-      ctx.lineTo(chestX + 16 * scale, chestY);
-      ctx.lineTo(waistX + 12 * scale, waistY);
-      ctx.lineTo(waistX - 12 * scale, waistY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Neck (Skin)
-      ctx.fillStyle = womanSkin;
-      drawSegment(chestX, chestY, headX, headY, 5 * scale, 5 * scale);
-
-      // Face (Skin)
-      ctx.beginPath();
-      ctx.arc(headX, headY, headR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Front hair / bangs framing face (Chestnut brown)
-      ctx.fillStyle = womanHair;
-      ctx.beginPath();
-      ctx.arc(headX, headY - 3 * scale, headR * 1.15, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.quadraticCurveTo(headX + headR * 1.1, headY - 2 * scale, headX + headR * 0.6, headY + 5 * scale);
-      ctx.quadraticCurveTo(headX + headR * 0.2, headY - headR * 0.25, headX - headR * 0.7, headY - headR * 0.15);
-      ctx.quadraticCurveTo(headX - headR * 1.1, headY - 2 * scale, headX - headR * 1.15, headY - 3 * scale);
-      ctx.closePath();
-      ctx.fill();
-
-      // Arms: Fluid disco poses (Skin)
-      const lShoulderX = chestX - 16 * scale;
-      const lShoulderY = chestY + 2 * scale;
-      const rShoulderX = chestX + 16 * scale;
-      const rShoulderY = chestY + 2 * scale;
-
-      let rElbowX, rElbowY, rHandX, rHandY;
-      let lElbowX, lElbowY, lHandX, lHandY;
-
-      if (phrase < 4) {
-        // Move 1: Graceful Disco Sway & Point
-        const wave = Math.sin(beat * Math.PI);
-        rElbowX = rShoulderX + 20 * scale;
-        rElbowY = rShoulderY - 18 * scale + wave * 6 * scale;
-        rHandX = rElbowX + 18 * scale;
-        rHandY = rElbowY - 24 * scale - wave * 10 * scale;
-
-        lElbowX = lShoulderX - 18 * scale;
-        lElbowY = lShoulderY + 20 * scale;
-        lHandX = hipX - 14 * scale;
-        lHandY = hipY + 4 * scale;
-
-        emitSpark(rHandX, rHandY, '#ffb703');
-      } else {
-        // Move 2: Overhead Double Wave & Shimmy
-        const waveL = Math.sin(beat * Math.PI * 2) * 8 * scale;
-        const waveR = Math.sin(beat * Math.PI * 2 + Math.PI) * 8 * scale;
-
-        lElbowX = lShoulderX - 18 * scale;
-        lElbowY = lShoulderY - 18 * scale;
-        lHandX = lElbowX - 8 * scale + waveL;
-        lHandY = lElbowY - 24 * scale;
-
-        rElbowX = rShoulderX + 18 * scale;
-        rElbowY = rShoulderY - 18 * scale;
-        rHandX = rElbowX + 8 * scale + waveR;
-        rHandY = rElbowY - 24 * scale;
-
-        emitSpark(lHandX, lHandY, '#ffb703');
-        emitSpark(rHandX, rHandY, '#fb8500');
+      ctx.rotate(tilt);
+      const fabric = ctx.createLinearGradient(0, -46, 0, dress ? 44 : 0);
+      fabric.addColorStop(0, dress ? '#ffce36' : shirt);
+      fabric.addColorStop(1, dress ? '#fa820a' : '#bc0615');
+      if (dress) {
+        const lag = 9 * sin(beat * pi / 2 - 0.6);
+        fill('#482217', `M-16 -80 Q0 -114 16 -80 C16 -59 ${lag + 26} -53 ${lag + 17} -26
+          Q${lag} -20 ${lag - 22} -28 C${lag - 13} -46 -20 -59 -16 -80Z`);
       }
+      drawOutfit(dancer, swing, fabric);
+      drawHead(dancer, -tilt * 1.5 + 0.06 * step);
 
-      ctx.fillStyle = womanSkin;
-      drawSegment(lShoulderX, lShoulderY, lElbowX, lElbowY, 7 * scale, 5 * scale);
-      drawSegment(lElbowX, lElbowY, lHandX, lHandY, 5 * scale, 4 * scale);
-      drawSegment(rShoulderX, rShoulderY, rElbowX, rElbowY, 7 * scale, 5 * scale);
-      drawSegment(rElbowX, rElbowY, rHandX, rHandY, 5 * scale, 4 * scale);
-
-      ctx.beginPath();
-      ctx.arc(rHandX, rHandY, 5 * scale, 0, Math.PI * 2);
-      ctx.arc(lHandX, lHandY, 5 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
+      // Blend angles rather than hand positions to keep bone lengths constant.
+      const reach = ease(0.08, 0.9, 0.5 - 0.5 * cos(beat * pi));
+      for (const side of [-1, 1]) {
+        const high = dress ? -0.72 + step * 0.13 : mix(0.64, -1.08, reach);
+        const startA = side < 0 ? 0.96 : high;
+        const startB = side < 0 ? 2.36 : high - (dress ? 0.28 : 0.10);
+        const wave = side * sin(roll);
+        const endA = dress ? -0.9 + wave * 0.13 : 1.22 + cos(roll) * 0.25;
+        const endB = dress ? -1.32 + wave * 0.32 : pi + 0.21 + wave * 0.46;
+        const a = mix(startA, endA, secondMove);
+        const b = mix(startB, endB, secondMove);
+        const point = side > 0 ? (1 - secondMove) * (dress ? 1 : reach) : 0;
+        drawArm(dancer, side, a, b, point, beat);
+      }
       ctx.restore();
     }
 
@@ -5429,58 +5345,22 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     const duration = 6000;
 
     function animate(now) {
-      if (!startTime) startTime = now;
+      if (startTime === null) startTime = now;
       const elapsed = now - startTime;
-
       if (elapsed >= duration) {
-        if (danceCanvas) {
-          danceCanvas.remove();
-          danceCanvas = null;
-        }
+        danceCanvas.remove();
+        danceCanvas = null;
         danceAnimId = null;
         return;
       }
 
-      const t = elapsed / 1000;
-      const beat = t * 2.2;
+      const beat = elapsed * 0.0022;
       const phrase = beat % 8;
-
-      ctx.clearRect(0, 0, w, h);
-
-      let alpha = 1;
-      if (elapsed < 350) {
-        alpha = Math.max(0.1, elapsed / 350);
-      } else if (elapsed > duration - 700) {
-        alpha = Math.max(0, (duration - elapsed) / 700);
-      }
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // Draw Dancing Couple (Man & Woman)
-      const manCenterX = w * 0.40;
-      const womanCenterX = w * 0.60;
-      drawMan(manCenterX, baseY, beat, phrase);
-      drawWoman(womanCenterX, baseY, beat, phrase);
-
-      // Render Floating Disco Sparks
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.alpha -= 0.025;
-        if (s.alpha <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = alpha * s.alpha;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * scale, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
+      const secondMove = ease(3.4, 4.2, phrase) * (1 - ease(7.35, 8, phrase));
+      danceCanvas.style.opacity = ease(0, 350, elapsed) * ease(0, 700, duration - elapsed);
+      ctx.clearRect(-w / (2 * scale), -baseY / scale, w / scale, h / scale);
+      drawDancer(-spacing, suit, beat, secondMove);
+      drawDancer(spacing, gown, beat, secondMove);
       danceAnimId = requestAnimationFrame(animate);
     }
 
