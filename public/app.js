@@ -440,13 +440,13 @@ function setupDataChannel() {
         try {
             const data = JSON.parse(event.data);
             if (data.type === 'text') {
-                displayUserMessage(data.content, 'received', false, data.replyTo, data.id);
+                displayUserMessage(data.content, 'received', false, data.replyTo, data.id, data.timestamp, data.tz);
             } else if (data.type === 'edit_text') {
                 applyMessageEdit(data.id, data.content);
             } else if (data.type === 'emoji') {
                 createFloatingEmoji(data.emoji);
             } else if (data.type === 'gif') {
-                displayUserMessage(data.url, 'received', true, data.replyTo);
+                displayUserMessage(data.url, 'received', true, data.replyTo, null, data.timestamp, data.tz);
             } else if (data.type === 'nudge') {
                 handleIncomingNudge();
             } else if (data.type === 'effect') {
@@ -458,6 +458,10 @@ function setupDataChannel() {
                     displaySystemMessage('✊ Peer sent you a knock!');
                 } else if (data.name === 'sheep' || data.name === 'superior') {
                     displaySystemMessage('🐑 Peer sent you a sheep!');
+                } else if (data.name === 'eyebrow') {
+                    displaySystemMessage('🤨 Peer sent you an eyebrow!');
+                } else if (data.name === 'disgusted') {
+                    displaySystemMessage('🤢 Peer sent you disgusted!');
                 }
             } else if (data.type === 'ping') {
                 if (dataChannel && dataChannel.readyState === 'open') {
@@ -534,9 +538,11 @@ function sendMessage() {
 
     if (dataChannel?.readyState === 'open') {
         const msgId = 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const payload = { type: 'text', id: msgId, content: text, replyTo: currentReply };
+        const nowIso = new Date().toISOString();
+        const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const payload = { type: 'text', id: msgId, content: text, replyTo: currentReply, timestamp: nowIso, tz: userTz };
         dataChannel.send(JSON.stringify(payload));
-        displayUserMessage(text, 'sent', false, currentReply, msgId);
+        displayUserMessage(text, 'sent', false, currentReply, msgId, nowIso, userTz);
         messageInput.value = '';
         clearReply();
     }
@@ -544,9 +550,11 @@ function sendMessage() {
 
 function sendGifMessage(gifUrl) {
     if (gifUrl && dataChannel?.readyState === 'open') {
-        const payload = { type: 'gif', url: gifUrl, replyTo: currentReply };
+        const nowIso = new Date().toISOString();
+        const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const payload = { type: 'gif', url: gifUrl, replyTo: currentReply, timestamp: nowIso, tz: userTz };
         dataChannel.send(JSON.stringify(payload));
-        displayUserMessage(gifUrl, 'sent', true, currentReply);
+        displayUserMessage(gifUrl, 'sent', true, currentReply, null, nowIso, userTz);
         klipyContainer.style.display = 'none';
         clearReply();
     }
@@ -600,7 +608,37 @@ function setEmojiButtonsDisabled(disabled) {
     emojiButtons.forEach(btn => btn.disabled = disabled);
 }
 
-function displayUserMessage(text, type, isGif = false, replyTo = null, msgId = null) {
+function formatMessageTime(timestamp, targetTz = null) {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    if (isNaN(date.getTime())) return '';
+    const opts = { hour: '2-digit', minute: '2-digit' };
+    if (targetTz) opts.timeZone = targetTz;
+    return date.toLocaleTimeString([], opts);
+}
+
+function formatTimeTooltip(timestamp, senderTz = null, viewerTz = null) {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    if (isNaN(date.getTime())) return '';
+    const localTz = viewerTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const localTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: localTz });
+    const localDate = date.toLocaleDateString([], { timeZone: localTz });
+    const utcTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
+    const utcDate = date.toLocaleDateString([], { timeZone: 'UTC' });
+
+    let tooltip = `${localDate} ${localTime} (Local)\n${utcDate} ${utcTime} UTC`;
+    if (senderTz && senderTz !== localTz) {
+        try {
+            const peerTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: senderTz });
+            const peerDate = date.toLocaleDateString([], { timeZone: senderTz });
+            tooltip += `\n${peerDate} ${peerTime} (Peer: ${senderTz})`;
+        } catch (e) {}
+    }
+    return tooltip;
+}
+
+function displayUserMessage(text, type, isGif = false, replyTo = null, msgId = null, timestamp = null, senderTz = null) {
     const msgDiv = document.createElement('div');
     msgDiv.classList.add('message', type);
     if (msgId) msgDiv.dataset.msgId = msgId;
@@ -624,6 +662,7 @@ function displayUserMessage(text, type, isGif = false, replyTo = null, msgId = n
             msgDiv.style.background = 'transparent';
             msgDiv.style.padding = '0';
             msgDiv.style.border = 'none';
+            msgDiv.classList.add('has-gif');
         }
         const img = document.createElement('img');
         img.src = text;
@@ -639,6 +678,14 @@ function displayUserMessage(text, type, isGif = false, replyTo = null, msgId = n
         span.textContent = text;
         msgDiv.appendChild(span);
     }
+
+    const msgTime = timestamp || new Date().toISOString();
+    const timeEl = document.createElement('time');
+    timeEl.className = 'msg-time';
+    timeEl.dateTime = new Date(msgTime).toISOString();
+    timeEl.title = formatTimeTooltip(msgTime, senderTz);
+    timeEl.textContent = formatMessageTime(msgTime);
+    msgDiv.appendChild(timeEl);
 
     if (type === 'received') {
         const replyBtn = document.createElement('button');
@@ -720,11 +767,12 @@ setupDataChannel = function () {
 // Añade tu API Key de Klipy aquí (de lo contrario, los endpoints públicos funcionarán de forma limitada)
 const KLIPY_API_KEY = 'myMchPMlqDxJKpeSzJfOLCFrTpZqdqCLLF9Uf6RPKjxIPmeqxy6k5EPgo2PFivAI';
 let searchTimeout;
-let currentGifOffset = 0;
+let currentGifPage = 1;
 let currentGifQuery = '';
 let isLoadingGifs = false;
 let hasMoreGifs = true;
 const GIF_LIMIT = 20;
+const renderedGifIds = new Set();
 
 // Toggle GIF container
 gifBtn.addEventListener('click', () => {
@@ -780,8 +828,9 @@ async function fetchTrendingGifs(reset = false) {
     if (reset) {
         klipyResults.innerHTML = '';
         klipyResults.classList.add('loading');
-        currentGifOffset = 0;
+        currentGifPage = 1;
         hasMoreGifs = true;
+        renderedGifIds.clear();
     }
 
     if (isLoadingGifs || !hasMoreGifs) return;
@@ -789,17 +838,18 @@ async function fetchTrendingGifs(reset = false) {
 
     try {
         const url = KLIPY_API_KEY
-            ? `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/trending?limit=${GIF_LIMIT}&offset=${currentGifOffset}`
-            : `https://api.klipy.co/api/v1/gifs/trending?limit=${GIF_LIMIT}&offset=${currentGifOffset}`;
+            ? `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/trending?page=${currentGifPage}&per_page=${GIF_LIMIT}`
+            : `https://api.klipy.co/api/v1/gifs/trending?page=${currentGifPage}&per_page=${GIF_LIMIT}`;
 
         const response = await fetch(url);
         const data = await response.json();
         const newGifs = data.data?.data || [];
+        hasMoreGifs = (data.data?.has_next ?? true) && newGifs.length > 0;
 
         if (newGifs.length === 0) {
             hasMoreGifs = false;
         } else {
-            currentGifOffset += GIF_LIMIT;
+            currentGifPage++;
             renderGifs(newGifs, reset);
         }
     } catch (error) {
@@ -815,8 +865,9 @@ async function searchKlipyGifs(query, reset = false) {
     if (reset) {
         klipyResults.innerHTML = '';
         klipyResults.classList.add('loading');
-        currentGifOffset = 0;
+        currentGifPage = 1;
         hasMoreGifs = true;
+        renderedGifIds.clear();
     }
 
     if (isLoadingGifs || !hasMoreGifs) return;
@@ -824,17 +875,18 @@ async function searchKlipyGifs(query, reset = false) {
 
     try {
         const url = KLIPY_API_KEY
-            ? `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&limit=${GIF_LIMIT}&offset=${currentGifOffset}`
-            : `https://api.klipy.co/api/v1/gifs/search?q=${encodeURIComponent(query)}&limit=${GIF_LIMIT}&offset=${currentGifOffset}`;
+            ? `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&page=${currentGifPage}&per_page=${GIF_LIMIT}`
+            : `https://api.klipy.co/api/v1/gifs/search?q=${encodeURIComponent(query)}&page=${currentGifPage}&per_page=${GIF_LIMIT}`;
 
         const response = await fetch(url);
         const data = await response.json();
         const newGifs = data.data?.data || [];
+        hasMoreGifs = (data.data?.has_next ?? true) && newGifs.length > 0;
 
         if (newGifs.length === 0) {
             hasMoreGifs = false;
         } else {
-            currentGifOffset += GIF_LIMIT;
+            currentGifPage++;
             renderGifs(newGifs, reset);
         }
     } catch (error) {
@@ -849,6 +901,7 @@ async function searchKlipyGifs(query, reset = false) {
 function renderGifs(gifs, reset = false) {
     if (reset) {
         klipyResults.innerHTML = '';
+        renderedGifIds.clear();
     }
 
     if (gifs.length === 0 && reset) {
@@ -857,6 +910,10 @@ function renderGifs(gifs, reset = false) {
     }
 
     gifs.forEach(gifData => {
+        const gifKey = gifData.id ? String(gifData.id) : (gifData.url || null);
+        if (gifKey && renderedGifIds.has(gifKey)) return;
+        if (gifKey) renderedGifIds.add(gifKey);
+
         // Klipy typically returns multiple formats. We prefer downsized or original.
         const imageUrl = gifData.file?.sm?.gif?.url || gifData.file?.md?.gif?.url || gifData.images?.downsized?.url || gifData.images?.original?.url || gifData.url;
         if (!imageUrl) return;

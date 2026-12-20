@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1286.239 1346.45" width="1286.239" height="1346.45" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="A" x1="80" y1="92.45" x2="80" y2="1316.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DC" x1="424.138" y1="70" x2="424.138" y2="1316.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="RTC" x1="636.655" y1="70" x2="636.655" y2="1316.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="B" x1="991.779" y1="92.45" x2="991.779" y2="1316.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="block" data-type="alt" data-label="Primera llamada o transceiver nuevo">
+  <rect x="30" y="568.45" width="1011.779" height="244" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="30" y="568.45" width="262" height="20" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="38" y="578.45" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">alt [Primera llamada o transceiver nuevo]</text>
+  <line x1="30" y1="756.45" x2="1041.779" y2="756.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+  <rect x="35" y="762.3000000000001" width="217" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="38" y="770.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">[Segunda llamada (reutiliza transceiver)]</text>
+</g>
+<g class="block" data-type="alt" data-label="Peer B acepta (#c2p-video-accept-btn)">
+  <rect x="30" y="390.45" width="1219.923" height="686" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="30" y="390.45" width="271" height="20" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="38" y="400.45" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">alt [Peer B acepta (#c2p-video-accept-btn)]</text>
+  <line x1="30" y1="988.45" x2="1249.923" y2="988.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+  <rect x="35" y="994.3000000000001" width="224" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="38" y="1002.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">[Peer B rechaza (#c2p-video-decline-btn)]</text>
+</g>
+<g class="message" data-from="A" data-to="A" data-label="Click #c2p-video-btn -&gt; startLocalCamera (audio: false)" data-line-style="solid" data-arrow-head="filled" data-self="true" data-step="1">
+  <polyline points="80,112.45 110,112.45 110,132.45 80,132.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="115" y="114.3" width="288" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="118" y="122.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Click #c2p-video-btn -&gt; startLocalCamera (audio: false)</text>
+  <circle class="sequence-number" cx="80" cy="112.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="112.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">1</text>
+</g>
+<g class="message" data-from="A" data-to="A" data-label="videoCallState = calling, muestra #c2p-local-pip" data-line-style="solid" data-arrow-head="filled" data-self="true" data-step="2">
+  <polyline points="80,182.45 110,182.45 110,202.45 80,202.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="115" y="184.29999999999998" width="249" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="118" y="192.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">videoCallState = calling, muestra #c2p-local-pip</text>
+  <circle class="sequence-number" cx="80" cy="182.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="182.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">2</text>
+</g>
+<g class="message" data-from="A" data-to="DC" data-label="video_signal { action: invite, from: clientId }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="3">
+  <line x1="80" y1="252.45" x2="424.138" y2="252.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="142.569" y="234.29999999999998" width="219" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="242.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_signal { action: invite, from: clientId }</text>
+  <circle class="sequence-number" cx="80" cy="252.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="252.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">3</text>
+</g>
+<g class="message" data-from="DC" data-to="B" data-label="handleVideoSignal -&gt; videoCallState = incoming" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="4">
+  <line x1="424.138" y1="292.45" x2="991.779" y2="292.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="582.4585" y="274.3" width="251" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="282.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">handleVideoSignal -&gt; videoCallState = incoming</text>
+  <circle class="sequence-number" cx="424.138" cy="292.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="292.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">4</text>
+</g>
+<g class="message" data-from="B" data-to="B" data-label="Muestra tarjeta Accept / Decline bajo el header" data-line-style="solid" data-arrow-head="filled" data-self="true" data-step="5">
+  <polyline points="991.779,332.45 1021.779,332.45 1021.779,352.45 991.779,352.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1026.779" y="334.3" width="247" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1029.779" y="342.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Muestra tarjeta Accept / Decline bajo el header</text>
+  <circle class="sequence-number" cx="991.779" cy="332.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="332.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">5</text>
+</g>
+<g class="message" data-from="B" data-to="B" data-label="startLocalCamera (si falla, sigue solo viendo)" data-line-style="solid" data-arrow-head="filled" data-self="true" data-step="6">
+  <polyline points="991.779,430.45 1021.779,430.45 1021.779,450.45 991.779,450.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1026.779" y="432.3" width="238" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1029.779" y="440.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">startLocalCamera (si falla, sigue solo viendo)</text>
+  <circle class="sequence-number" cx="991.779" cy="430.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="430.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">6</text>
+</g>
+<g class="message" data-from="B" data-to="DC" data-label="video_signal { action: accept, camOn }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="7">
+  <line x1="991.779" y1="500.45" x2="424.138" y2="500.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="608.9585" y="482.3" width="198" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="490.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_signal { action: accept, camOn }</text>
+  <circle class="sequence-number" cx="991.779" cy="500.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="500.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">7</text>
+</g>
+<g class="message" data-from="DC" data-to="A" data-label="attachOrReplaceLocalTrack(localVideoStream)" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="8">
+  <line x1="424.138" y1="540.45" x2="80" y2="540.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="123.56899999999999" y="522.3000000000001" width="257" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="530.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">attachOrReplaceLocalTrack(localVideoStream)</text>
+  <circle class="sequence-number" cx="424.138" cy="540.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="540.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">8</text>
+</g>
+<g class="message" data-from="A" data-to="DC" data-label="video_offer (SDP con track de video)" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="9">
+  <line x1="80" y1="608.45" x2="424.138" y2="608.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="154.069" y="590.3000000000001" width="196" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="598.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_offer (SDP con track de video)</text>
+  <circle class="sequence-number" cx="80" cy="608.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="608.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">9</text>
+</g>
+<g class="message" data-from="DC" data-to="B" data-label="handleVideoOffer -&gt; setRemoteDescription + replaceTrack" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="10">
+  <line x1="424.138" y1="648.45" x2="991.779" y2="648.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="552.9585" y="630.3000000000001" width="310" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="638.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">handleVideoOffer -&gt; setRemoteDescription + replaceTrack</text>
+  <circle class="sequence-number" cx="424.138" cy="648.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="648.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">10</text>
+</g>
+<g class="message" data-from="B" data-to="DC" data-label="video_answer (SDP sendrecv en el mismo m-line)" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="11">
+  <line x1="991.779" y1="688.45" x2="424.138" y2="688.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="578.4585" y="670.3000000000001" width="259" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="678.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_answer (SDP sendrecv en el mismo m-line)</text>
+  <circle class="sequence-number" cx="991.779" cy="688.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="688.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">11</text>
+</g>
+<g class="message" data-from="DC" data-to="A" data-label="setRemoteDescription(answer)" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="12">
+  <line x1="424.138" y1="728.45" x2="80" y2="728.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="168.069" y="710.3000000000001" width="168" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="718.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">setRemoteDescription(answer)</text>
+  <circle class="sequence-number" cx="424.138" cy="728.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="728.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">12</text>
+</g>
+<g class="message" data-from="A" data-to="DC" data-label="video_signal { action: cam_on }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="13">
+  <line x1="80" y1="792.45" x2="424.138" y2="792.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="170.069" y="774.3000000000001" width="164" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="782.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_signal { action: cam_on }</text>
+  <circle class="sequence-number" cx="80" cy="792.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="792.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">13</text>
+</g>
+<g class="message" data-from="A" data-to="RTC" data-label="Track de video local" data-line-style="dashed" data-arrow-head="filled" data-self="false" data-step="14">
+  <line x1="80" y1="832.45" x2="636.655" y2="832.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="301.3275" y="814.3000000000001" width="114" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="358.3275" y="822.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Track de video local</text>
+  <circle class="sequence-number" cx="80" cy="832.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="832.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">14</text>
+</g>
+<g class="message" data-from="B" data-to="RTC" data-label="Track de video local (opcional)" data-line-style="dashed" data-arrow-head="filled" data-self="false" data-step="15">
+  <line x1="991.779" y1="872.45" x2="636.655" y2="872.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="731.217" y="854.3000000000001" width="166" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="814.217" y="862.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Track de video local (opcional)</text>
+  <circle class="sequence-number" cx="991.779" cy="872.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="872.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">15</text>
+</g>
+<g class="message" data-from="RTC" data-to="A" data-label="ontrack / attachExistingRemoteTrack -&gt; #c2p-remote-video (muted)" data-line-style="dashed" data-arrow-head="filled" data-self="false" data-step="16">
+  <line x1="636.655" y1="912.45" x2="80" y2="912.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="183.8275" y="894.3000000000001" width="349" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="358.3275" y="902.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">ontrack / attachExistingRemoteTrack -&gt; #c2p-remote-video (muted)</text>
+  <circle class="sequence-number" cx="636.655" cy="912.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="636.655" y="912.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">16</text>
+</g>
+<g class="message" data-from="RTC" data-to="B" data-label="ontrack / attachExistingRemoteTrack -&gt; #c2p-remote-video (muted)" data-line-style="dashed" data-arrow-head="filled" data-self="false" data-step="17">
+  <line x1="636.655" y1="952.45" x2="991.779" y2="952.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="639.717" y="934.3000000000001" width="349" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="814.217" y="942.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">ontrack / attachExistingRemoteTrack -&gt; #c2p-remote-video (muted)</text>
+  <circle class="sequence-number" cx="636.655" cy="952.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="636.655" y="952.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">17</text>
+</g>
+<g class="message" data-from="B" data-to="DC" data-label="video_signal { action: end, reason: decline }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="18">
+  <line x1="991.779" y1="1016.45" x2="424.138" y2="1016.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="593.9585" y="998.3000000000001" width="228" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="1006.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_signal { action: end, reason: decline }</text>
+  <circle class="sequence-number" cx="991.779" cy="1016.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="991.779" y="1016.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">18</text>
+</g>
+<g class="message" data-from="DC" data-to="A" data-label="endVideoCall(false) + libera cámara" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="19">
+  <line x1="424.138" y1="1056.45" x2="80" y2="1056.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="156.569" y="1038.3" width="191" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="1046.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">endVideoCall(false) + libera cámara</text>
+  <circle class="sequence-number" cx="424.138" cy="1056.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="1056.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">19</text>
+</g>
+<g class="message" data-from="A" data-to="A" data-label="Apagar cámara -&gt; stopLocalCamera + replaceTrack(null)" data-line-style="solid" data-arrow-head="filled" data-self="true" data-step="20">
+  <polyline points="80,1111.45 110,1111.45 110,1131.45 80,1131.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="115" y="1113.3" width="304" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="118" y="1121.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Apagar cámara -&gt; stopLocalCamera + replaceTrack(null)</text>
+  <circle class="sequence-number" cx="80" cy="1111.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="1111.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">20</text>
+</g>
+<g class="message" data-from="A" data-to="DC" data-label="video_signal { action: cam_off }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="21">
+  <line x1="80" y1="1181.45" x2="424.138" y2="1181.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="170.569" y="1163.3" width="163" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="1171.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">video_signal { action: cam_off }</text>
+  <circle class="sequence-number" cx="80" cy="1181.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="1181.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">21</text>
+</g>
+<g class="message" data-from="DC" data-to="B" data-label="remoteCameraEnabled = false -&gt; placeholder Peer camera off" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="22">
+  <line x1="424.138" y1="1221.45" x2="991.779" y2="1221.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="546.9585" y="1203.3" width="322" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="707.9585" y="1211.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">remoteCameraEnabled = false -&gt; placeholder Peer camera off</text>
+  <circle class="sequence-number" cx="424.138" cy="1221.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="424.138" y="1221.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">22</text>
+</g>
+<g class="message" data-from="A" data-to="DC" data-label="Colgar -&gt; video_signal { action: end }" data-line-style="solid" data-arrow-head="filled" data-self="false" data-step="23">
+  <line x1="80" y1="1261.45" x2="424.138" y2="1261.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="156.069" y="1243.3" width="192" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="252.069" y="1251.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Colgar -&gt; video_signal { action: end }</text>
+  <circle class="sequence-number" cx="80" cy="1261.45" r="9" fill="var(--_arrow)" stroke="var(--bg)" stroke-width="1" />
+  <text x="80" y="1261.45" class="sequence-number-label" font-size="10" text-anchor="middle" font-weight="600" fill="var(--bg)" dy="3.5">23</text>
+</g>
+<g class="note" data-position="over" data-actors="A,B">
+  <polygon points="380.5045,1064.45 685.2745,1064.45 691.2745,1070.45 691.2745,1087.45 380.5045,1087.45" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="685.2745,1064.45 691.2745,1070.45 685.2745,1070.45" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="535.8895" y="1075.95" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Durante la llamada (#c2p-cam-toggle-btn / #c2p-video-end-btn)</text>
+</g>
+<g class="note" data-position="over" data-actors="A,B">
+  <polygon points="366.8425000000001,1269.45 698.9365,1269.45 704.9365,1275.45 704.9365,1292.45 366.8425000000001,1292.45" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="698.9365,1269.45 704.9365,1275.45 698.9365,1275.45" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="535.8895" y="1280.95" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">resetWebRTC() también ejecuta endVideoCall(false) al desconectar</text>
+</g>
+<g class="actor" data-id="A" data-label="Peer A" data-type="actor">
+  <g transform="translate(62,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="80" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Peer A</text>
+</g>
+<g class="actor" data-id="DC" data-label="DataChannel (P2P)" data-type="participant">
+  <rect x="351.95849999999996" y="30" width="144.359" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="424.138" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">DataChannel (P2P)</text>
+</g>
+<g class="actor" data-id="RTC" data-label="RTCPeerConnection (Video)" data-type="participant">
+  <rect x="536.3175" y="30" width="200.67499999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="636.655" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">RTCPeerConnection (Video)</text>
+</g>
+<g class="actor" data-id="B" data-label="Peer B" data-type="actor">
+  <g transform="translate(973.779,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="991.779" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Peer B</text>
+</g>
+</svg>

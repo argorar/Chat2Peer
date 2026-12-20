@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 952.91 442.45" width="952.91" height="442.45" style="--bg:#1F1F1F;--fg:#CCCCCC;--line:#CCCCCC;--accent:#0078D4;--muted:#CCCCCCCC;--surface:#181818;--border:#CCCCCC;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="Alice" x1="98.845" y1="92.45" x2="98.845" y2="412.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="C2P_A" x1="280.981" y1="70" x2="280.981" y2="412.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DC" x1="476.455" y1="70" x2="476.455" y2="412.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="C2P_B" x1="671.929" y1="70" x2="671.929" y2="412.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Bob" x1="854.0649999999999" y1="92.45" x2="854.0649999999999" y2="412.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="Alice" data-to="Alice" data-label="Presiona Pausa (o Espacio)" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="98.845,112.45 128.845,112.45 128.845,132.45 98.845,132.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="136.845" y="122.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Presiona Pausa (o Espacio)</text>
+</g>
+<g class="message" data-from="Alice" data-to="C2P_A" data-label="Evento nativo &quot;pause&quot; detectado" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="98.845" y1="182.45" x2="280.981" y2="182.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="189.913" y="172.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Evento nativo &quot;pause&quot; detectado</text>
+</g>
+<g class="message" data-from="C2P_A" data-to="DC" data-label="send({ type: 'sync', action: 'pause', time: 145000 })" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="280.981" y1="222.45" x2="476.455" y2="222.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="378.71799999999996" y="212.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">send({ type: &#39;sync&#39;, action: &#39;pause&#39;, time: 145000 })</text>
+</g>
+<g class="message" data-from="DC" data-to="C2P_B" data-label="Recibe orden { action: 'pause', time: 145000 }" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="476.455" y1="262.45" x2="671.929" y2="262.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="574.192" y="252.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Recibe orden { action: &#39;pause&#39;, time: 145000 }</text>
+</g>
+<g class="message" data-from="C2P_B" data-to="Bob" data-label="player.pause() &amp; player.seek(145000)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="671.929" y1="317.45" x2="854.0649999999999" y2="317.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="762.997" y="307.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">player.pause() &amp; player.seek(145000)</text>
+</g>
+<g class="message" data-from="C2P_B" data-to="Bob" data-label="Muestra notificación visual en chat (&quot;Alice pausó el video&quot;)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="671.929" y1="372.45" x2="854.0649999999999" y2="372.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="762.997" y="362.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Muestra notificación visual en chat (&quot;Alice pausó el video&quot;)</text>
+</g>
+<g class="note" data-position="over" data-actors="C2P_B">
+  <polygon points="586.0419999999999,270.45 751.8159999999999,270.45 757.8159999999999,276.45 757.8159999999999,293.45 586.0419999999999,293.45" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="751.8159999999999,270.45 757.8159999999999,276.45 751.8159999999999,276.45" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="671.9289999999999" y="281.95" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">isApplyingRemoteUpdate = true</text>
+</g>
+<g class="note" data-position="over" data-actors="C2P_B">
+  <polygon points="584.26,325.45 753.598,325.45 759.598,331.45 759.598,348.45 584.26,348.45" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="753.598,325.45 759.598,331.45 753.598,331.45" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="671.929" y="336.95" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">isApplyingRemoteUpdate = false</text>
+</g>
+<g class="actor" data-id="Alice" data-label="Usuario A (Netflix)" data-type="actor">
+  <g transform="translate(80.845,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="98.845" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Usuario A (Netflix)</text>
+</g>
+<g class="actor" data-id="C2P_A" data-label="Chat2Peer Script A" data-type="participant">
+  <rect x="207.69" y="30" width="146.582" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="280.981" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Chat2Peer Script A</text>
+</g>
+<g class="actor" data-id="DC" data-label="WebRTC DataChannel" data-type="participant">
+  <rect x="394.272" y="30" width="164.36599999999996" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="476.455" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">WebRTC DataChannel</text>
+</g>
+<g class="actor" data-id="C2P_B" data-label="Chat2Peer Script B" data-type="participant">
+  <rect x="598.6379999999999" y="30" width="146.582" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="671.929" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Chat2Peer Script B</text>
+</g>
+<g class="actor" data-id="Bob" data-label="Usuario B (Netflix)" data-type="actor">
+  <g transform="translate(836.0649999999999,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="854.0649999999999" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Usuario B (Netflix)</text>
+</g>
+</svg>

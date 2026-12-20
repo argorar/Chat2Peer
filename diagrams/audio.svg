@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050.722 810.45" width="1050.722" height="810.45" style="--bg:#1F1F1F;--fg:#CCCCCC;--line:#CCCCCC;--accent:#0078D4;--muted:#CCCCCCCC;--surface:#181818;--border:#CCCCCC;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<g class="block" data-type="loop" data-label="Envío de Chunks">
+  <rect x="203.618" y="430.45" width="433.19199999999995" height="60" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="203.618" y="430.45" width="141.07" height="18" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="209.618" y="439.45" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">loop [Envío de Chunks]</text>
+</g>
+<line class="lifeline" data-actor="Alice" x1="101.809" y1="92.45" x2="101.809" y2="780.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="UI_A" x1="292.096" y1="70" x2="292.096" y2="780.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DC" x1="518.692" y1="70" x2="518.692" y2="780.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="UI_B" x1="745.288" y1="70" x2="745.288" y2="780.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Bob" x1="942.244" y1="92.45" x2="942.244" y2="780.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="Alice" data-to="UI_A" data-label="Clic en botón Micrófono" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="101.809" y1="112.45" x2="292.096" y2="112.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="196.9525" y="102.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Clic en botón Micrófono</text>
+</g>
+<g class="message" data-from="UI_A" data-to="UI_A" data-label="getUserMedia() + MediaRecorder.start()" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="292.096,152.45 322.096,152.45 322.096,172.45 292.096,172.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="330.096" y="162.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">getUserMedia() + MediaRecorder.start()</text>
+</g>
+<g class="message" data-from="UI_A" data-to="Alice" data-label="Muestra timer de grabación (grabando...)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="292.096" y1="222.45" x2="101.809" y2="222.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="196.9525" y="212.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Muestra timer de grabación (grabando...)</text>
+</g>
+<g class="message" data-from="Alice" data-to="UI_A" data-label="Clic en Enviar nota de voz" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="101.809" y1="262.45" x2="292.096" y2="262.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="196.9525" y="252.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Clic en Enviar nota de voz</text>
+</g>
+<g class="message" data-from="UI_A" data-to="UI_A" data-label="MediaRecorder.stop() -&gt; Genera Blob de audio" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="292.096,302.45 322.096,302.45 322.096,322.45 292.096,322.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="330.096" y="312.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">MediaRecorder.stop() -&gt; Genera Blob de audio</text>
+</g>
+<g class="message" data-from="UI_A" data-to="UI_A" data-label="Divide Blob en chunks de 16KB (Base64)" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="292.096,372.45 322.096,372.45 322.096,392.45 292.096,392.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="330.096" y="382.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Divide Blob en chunks de 16KB (Base64)</text>
+</g>
+<g class="message" data-from="UI_A" data-to="DC" data-label="send({ type: 'audio_chunk', id, index, total, data })" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="292.096" y1="470.45" x2="518.692" y2="470.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="405.394" y="460.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">send({ type: &#39;audio_chunk&#39;, id, index, total, data })</text>
+</g>
+<g class="message" data-from="UI_A" data-to="Alice" data-label="Muestra reproductor de audio en mensaje 'sent'" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="292.096" y1="510.45" x2="101.809" y2="510.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="196.9525" y="500.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Muestra reproductor de audio en mensaje &#39;sent&#39;</text>
+</g>
+<g class="message" data-from="DC" data-to="UI_B" data-label="Recibe chunks y reensambla Blob" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="518.692" y1="550.45" x2="745.288" y2="550.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="631.99" y="540.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Recibe chunks y reensambla Blob</text>
+</g>
+<g class="message" data-from="UI_B" data-to="UI_B" data-label="Genera ObjectURL (blob) y componente de audio" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="745.288,590.45 775.288,590.45 775.288,610.45 745.288,610.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="783.288" y="600.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Genera ObjectURL (blob) y componente de audio</text>
+</g>
+<g class="message" data-from="UI_B" data-to="Bob" data-label="Muestra reproductor de audio en mensaje 'received'" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="745.288" y1="660.45" x2="942.244" y2="660.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="843.7660000000001" y="650.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Muestra reproductor de audio en mensaje &#39;received&#39;</text>
+</g>
+<g class="message" data-from="Bob" data-to="UI_B" data-label="Clic en Reproducir" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="942.244" y1="700.45" x2="745.288" y2="700.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="843.7660000000001" y="690.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Clic en Reproducir</text>
+</g>
+<g class="message" data-from="UI_B" data-to="Bob" data-label="Reproduce nota de voz (HTML5 Audio)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="745.288" y1="740.45" x2="942.244" y2="740.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="843.7660000000001" y="730.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Reproduce nota de voz (HTML5 Audio)</text>
+</g>
+<g class="actor" data-id="Alice" data-label="Usuario A (Emisor)" data-type="actor">
+  <g transform="translate(83.809,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="101.809" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Usuario A (Emisor)</text>
+</g>
+<g class="actor" data-id="UI_A" data-label="Navegador A (app.js)" data-type="participant">
+  <rect x="213.618" y="30" width="156.95600000000002" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="292.096" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Navegador A (app.js)</text>
+</g>
+<g class="actor" data-id="DC" data-label="RTCDataChannel (P2P Directo)" data-type="participant">
+  <rect x="410.57400000000007" y="30" width="216.23599999999993" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="518.692" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">RTCDataChannel (P2P Directo)</text>
+</g>
+<g class="actor" data-id="UI_B" data-label="Navegador B (app.js)" data-type="participant">
+  <rect x="666.81" y="30" width="156.95600000000002" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="745.288" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Navegador B (app.js)</text>
+</g>
+<g class="actor" data-id="Bob" data-label="Usuario B (Receptor)" data-type="actor">
+  <g transform="translate(924.244,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="942.244" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Usuario B (Receptor)</text>
+</g>
+</svg>

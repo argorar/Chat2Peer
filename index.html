@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title data-es="Chat2Peer para Netflix · Dos pantallas. Un solo play.">Chat2Peer for Netflix · Two screens. One remote.</title>
+  <meta name="description" content="Sync Netflix across two browsers. Try Chat2Peer’s interactive demo and explore P2P chat, video calls, games and effects." data-es-description="Sincroniza Netflix entre dos navegadores. Descubre el chat P2P, las videollamadas, los juegos y los efectos de Chat2Peer con una demo interactiva.">
+  <link rel="icon" href="icono.svg">
+  <link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="demo.js" defer></script>
+</head>
+<body id="inicio">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+    <symbol id="spark" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M17 0h6v12l9-9 5 5-9 9h12v6H28l9 9-5 5-9-9v12h-6V28l-9 9-5-5 9-9H0v-6h12L3 8l5-5 9 9z"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6m6 5a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+    <symbol id="call" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+    <symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9v1m6-1v1m-7 4q4 6 8 0"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6q0 6-6 0H8q-6 6-6 0l1-6q1-5 4-5Zm-1 6h4m-2-2v4m7-1h.1m2.8-2h.1"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></symbol>
+  </svg>
+  <a class="skip" href="#contenido" data-es="Saltar al contenido">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="#inicio"><img src="icono.svg" alt="" width="46" height="46">Chat2Peer</a>
+    <nav id="menu" aria-label="Main" data-es-label="Principal">
+      <a href="#funciones" data-es="Funciones">Features</a>
+      <a href="#demo">Demo</a>
+      <a href="#instalar" data-es="Instalación">Installation</a>
+      <a href="#preguntas" data-es="Preguntas">FAQ</a>
+    </nav>
+    <div class="tools">
+      <div class="languages" role="group" aria-label="Language" data-es-label="Idioma">
+        <button lang="en" aria-label="English" title="English" aria-pressed="true">EN</button>
+        <button lang="es" aria-label="Español" title="Español" aria-pressed="false">ES</button>
+      </div>
+      <a aria-label="Chat2Peer on GitHub" data-es-label="GitHub de Chat2Peer" class="github" href="https://github.com/argorar/Chat2Peer" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7C5.6.7.5 5.9.5 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11C23.8 5.9 18.5.7 12 .7Z"/></svg>
+        GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </div>
+    <button class="menu-button" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-es-label="Menú"><span></span><span></span></button>
+  </header>
+  <main id="contenido">
+    <section class="hero wrap" aria-labelledby="titulo">
+      <div class="pitch">
+        <div class="eyebrow"><span></span> <span data-es="Userscript para Netflix">Userscript for Netflix</span></div>
+        <h1 id="titulo"><span data-es="Dos pantallas.">Two screens.</span><br><em><span data-es="Un solo">One</span> <span class="underlined"><span data-es="play.">remote.</span><svg viewBox="0 0 220 26" aria-hidden="true"><path d="M4 19Q80-4 214 9Q156 9 66 24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></em></h1>
+        <p data-es="Sincroniza Netflix, chatea y haz videollamadas con otra persona. Como en el mismo sofá, aunque estéis a kilómetros.">Watch Netflix in sync, chat and video call with a friend. It’s like sharing a couch, even when you’re miles apart.</p>
+        <div class="actions">
+          <a class="button primary" href="#instalar"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-es="Instalar script">Install script</span></a>
+          <a class="button" href="#demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-es="Ver demo">Try demo</span></a>
+        </div>
+      </div>
+      <div class="art">
+        <svg class="mascot" viewBox="0 0 680 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smiling TV in golden yellow sneakers holding popcorn and flashing a peace sign" data-es-label="Televisor sonriente con zapatillas de color amarillo dorado, palomitas y un gesto de victoria" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <defs>
+            <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+              <circle cx="2" cy="2" r="1.4" fill="currentColor" stroke="none"/>
+            </pattern>
+            <path id="shine" d="M0-29Q3-4 23 0Q3 4 0 29Q-3 4-23 0Q-3-4 0-29Z"/>
+            <g id="corn" fill="#fff6cd" stroke-width="4">
+              <path d="M-14-5C-20-18-5-25 2-15C14-21 21-11 14-4C24 6 11 15 3 10C-2 21-18 17-14 5C-22 4-21-4-14-5Z"/>
+              <path d="M-6 1Q-2-6 4-3" fill="none" stroke="#ffbc35"/>
+            </g>
+            <g id="sneaker">
+              <path fill="#fff" d="M-35-11Q-37-23-24-23L18-24Q31-24 30-12Q26-3 17 5L-26 8Z"/>
+              <path fill="#ffbc35" d="M-31-4q29 8 51-7L38 7C72-7 96 12 95 41Q91 56 53 57L-40 55Q-52 27-31-4Z"/>
+              <path d="M39 8Q68 18 65 45M-38 11Q-12 14-9 44" fill="none" stroke-width="4"/>
+              <path d="M39 4 25 14M29-4 15 6" fill="none" stroke="#fff" stroke-width="5"/>
+              <path fill="#fffdf5" d="M-44 38Q43 47 95 33Q105 41 95 54Q48 69-44 55Q-51 45-44 38Z"/>
+              <path d="M70 49 72 55M81 46 84 52" stroke-width="3"/>
+            </g>
+          </defs>
+          <g class="twinkle" fill="var(--red)">
+            <use href="#shine" transform="translate(197 85) scale(.74)"/>
+            <use href="#shine" transform="translate(561 397) scale(1.05)"/>
+          </g>
+          <g fill="currentColor" class="twinkle delayed">
+            <use href="#shine" transform="translate(66 374) scale(.7)"/>
+            <use href="#shine" transform="translate(112 395) scale(.32)"/>
+            <use href="#shine" transform="translate(620 110) scale(.56)"/>
+            <use href="#shine" transform="translate(444 45) scale(.46)"/>
+          </g>
+          <!-- The two bubbles take turns as the TV bounces. -->
+          <g class="float">
+            <g transform="translate(93 96) rotate(-13)">
+              <path d="M15 36 36 60 38 31C90 8 61-46 0-45S-95 30-17 37Q-4 39 15 36Z" fill="currentColor" transform="translate(2 5)"/>
+              <path d="M15 36 36 60 38 31C90 8 61-46 0-45S-95 30-17 37Q-4 39 15 36Z" fill="var(--surface)"/>
+              <g class="typing" stroke="none" fill="white">
+                <circle cx="-29" cy="-3" r="8"/><circle cx="-2" cy="-3" r="8"/><circle cx="25" cy="-3" r="8"/>
+              </g>
+            </g>
+          </g>
+          <g class="float delayed">
+            <g transform="translate(539 68) rotate(12)">
+              <path d="M-12 41-38 62-36 36Q-56 29-56 9V-14Q-56-43-27-43H24Q54-43 54-14V13Q54 41 27 41Z" fill="currentColor" transform="translate(3 4)"/>
+              <path d="M-12 41-38 62-36 36Q-56 29-56 9V-14Q-56-43-27-43H24Q54-43 54-14V13Q54 41 27 41Z" fill="#fff3ec"/>
+              <path class="heart" d="M0 25C-6 21-29 5-27-10Q-23-30 0-15Q22-31 26-10Q29 3 0 25Z" fill="#e50914" stroke-width="4"/>
+            </g>
+          </g>
+          <g class="jump">
+            <!-- Rubber hose legs and articulated shoes -->
+            <path fill="none" stroke-width="29" d="M280 353Q257 449 191 454M382 347Q430 389 420 466"/>
+            <g class="kick">
+              <use href="#sneaker" transform="translate(190 454) rotate(29) scale(-1 1)"/>
+            </g>
+            <use href="#sneaker" transform="translate(422 455) rotate(8)"/>
+            <path d="m57 436-22-3m26 23-14 2m473-4 23 7" fill="none" stroke-width="5"/>
+            <path fill="none" stroke-width="25" d="M206 301Q115 385 80 277M467 274Q520 358 582 291"/>
+            <!-- Peace sign -->
+            <g class="wave">
+              <path fill="white" d="M64 292Q18 294 22 253Q5 243 22 229L8 193C4 175 23 171 31 185L49 221Q55 154 76 171Q83 176 70 225Q93 213 99 241Q105 266 85 282Z"/>
+              <path d="M22 229Q46 217 53 239Q66 255 39 258Q28 270 22 253M38 239Q51 233 56 246M38 258Q28 247 38 245M74 263Q86 245 64 248Q50 248 55 234Q58 228 70 225" stroke-width="5" fill="none"/>
+              <path d="M50 292Q74 288 91 271Q100 265 107 276Q116 291 70 310Q50 314 50 292Z" fill="#fff"/>
+            </g>
+            <!-- Antenna, case and speaker -->
+            <g transform="rotate(-8 337 253)">
+              <path d="M339 145 276 33M339 145 409 66" fill="none" stroke-width="8"/>
+              <circle cx="276" cy="33" r="13" fill="var(--red)"/>
+              <circle cx="409" cy="66" r="13" fill="#fff3ec"/>
+              <path fill="#b20710" d="M275 143Q285 107 338 111Q375 111 386 145Z"/>
+              <path fill="#b20710" d="M393 133 490 144Q536 149 537 194L534 331Q534 372 495 379L392 388Z"/>
+              <path fill="url(#dots)" stroke="none" opacity=".6" d="M462 170Q472 306 527 349Q526 385 431 381Z"/>
+              <path fill="none" stroke-width="5" d="M488 198v39m11-36v39m11-36v39"/>
+              <path fill="#f52930" d="M204 130Q327 123 430 135Q476 139 478 177Q484 269 472 349Q467 389 428 390Q302 394 198 381Q155 377 154 334Q146 253 159 172Q164 134 204 130Z"/>
+              <path d="M173 199Q173 146 216 146L271 145" fill="none" stroke="#ff8883" stroke-width="7"/>
+              <path d="M192 359Q322 380 431 370Q455 369 463 325Q461 381 431 381Q257 385 192 365Z" fill="url(#dots)" opacity=".6" stroke="none"/>
+              <path fill="#970811" d="M218 166Q286 157 359 169Q391 174 392 211L388 315Q385 352 351 354Q279 357 209 342Q181 336 182 304L187 198Q190 170 218 166Z"/>
+              <path fill="#191919" d="M218 175Q294 167 356 179Q380 183 381 211L377 314Q375 342 350 345Q274 348 209 334Q189 330 190 305L195 203Q196 178 218 175Z"/>
+              <path d="M204 235 206 209Q206 190 231 190" fill="none" stroke="#565656" stroke-width="6"/>
+              <g class="eyes" fill="#fff9e9" stroke="none">
+                <path d="M266 229 254 235 266 240C261 272 231 265 234 230S267 190 266 229Z"/>
+                <path d="M335 230 322 236 334 241C329 275 299 266 302 231S336 192 335 230Z"/>
+              </g>
+              <g fill="#ff889f" stroke="none"><ellipse cx="228" cy="266" rx="15" ry="8"/><ellipse cx="344" cy="268" rx="15" ry="8"/></g>
+              <path fill="#fffbee" d="M247 272Q282 288 321 273C313 328 259 331 247 272Z" stroke="#080808" stroke-width="5"/>
+              <path d="M259 298Q278 289 290 297Q300 291 311 297Q283 333 259 298Z" fill="#ff7e94" stroke="#080808" stroke-width="4"/>
+              <g stroke-width="5">
+                <circle fill="currentColor" cx="434" cy="203" r="24"/>
+                <circle fill="#fffdf5" cx="430" cy="200" r="23"/>
+                <path d="m421 210 19-21"/>
+                <circle fill="currentColor" cx="432" cy="267" r="24"/>
+                <circle fill="#fffdf5" cx="428" cy="264" r="23"/>
+                <path d="m419 253 17 22"/>
+                <path d="M405 314h39m-40 12h39m-40 12h39m-40 12h39"/>
+              </g>
+            </g>
+            <!-- Popcorn -->
+            <g transform="translate(598 270) rotate(13)">
+              <g class="pop"><use href="#corn" transform="translate(-34 -107) scale(.82)"/></g>
+              <g class="pop delayed"><use href="#corn" transform="translate(9 -127) rotate(32) scale(.64)"/></g>
+              <use href="#corn" x="-44" y="-53"/><use href="#corn" x="-19" y="-71"/><use href="#corn" x="8" y="-68"/><use href="#corn" x="35" y="-57"/>
+              <use href="#corn" x="-18" y="-49"/><use href="#corn" x="11" y="-46"/>
+              <path fill="#fffdf5" d="M-56-47H54L37 62H-39Z"/>
+              <path stroke="none" fill="#e50914" d="M-48-42h18l8 101h-14Zm38 0H9L7 59H-8Zm38 0h18L34 59H21Z"/>
+              <rect x="-61" y="-51" width="119" height="16" rx="6" fill="#fffdf5" stroke-width="5"/>
+              <g fill="#fff" stroke-width="5">
+                <path d="M-51 52Q-76 50-64 13Q-52-14-40-15Q-25-15-32 4Q-13-6 0 7Q12 18 1 29Q8 44-10 48Q-24 62-51 52Z"/>
+                <path d="M-32 4Q-23 14-42 23M1 29Q-2 20-17 21M-10 48Q-10 39-27 39" fill="none"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <button class="motion" aria-label="Pause animations" title="Pause animations"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+      </div>
+    </section>
+    <div class="ribbon" aria-hidden="true">
+      <div class="track">
+        <div>
+          <span><svg class="icon"><use href="#sync"/></svg><span data-es="Sincronización">Playback sync</span></span>
+          <span><svg class="icon"><use href="#chat"/></svg><span data-es="Chat P2P">P2P chat</span></span>
+          <span><svg class="icon"><use href="#call"/></svg><span data-es="Videollamadas">Video calls</span></span>
+          <span><svg class="icon"><use href="#smile"/></svg><span data-es="Reacciones">Reactions</span></span>
+          <span><svg class="icon"><use href="#mic"/></svg><span data-es="Notas de voz">Voice notes</span></span>
+          <span><svg class="icon"><use href="#game"/></svg><span data-es="Minijuegos">Mini games</span></span>
+        </div>
+      </div>
+    </div>
+    <section id="funciones" class="wrap section">
+      <h2><span data-es="Mucho más que">More than just</span> <em data-es="darle al play.">pressing play.</em></h2>
+      <div class="features">
+        <article><svg class="icon" aria-hidden="true"><use href="#sync"/></svg>
+          <h3 data-es="Dos mandos, una escena">Two controls, one scene</h3>
+          <p data-es="Si pausas para ir a por palomitas, se pausa en las dos pantallas. También se sincronizan la reproducción, los saltos y la velocidad.">Pause for popcorn and both screens pause. When either of you hits play, skips ahead or changes speed, the other screen follows.</p>
+          <details><summary data-es="Episodios y controles">Episodes and controls</summary><p><span data-es="El script detecta cambios de episodio, el salto de la intro y la opción de ver los créditos. Comprueba periódicamente si hay desfase e intenta corregirlo. Con">The script detects episode changes, skipped intros and the choice to watch the credits. It checks for drift and tries to bring playback back in sync. Press</span> <kbd>P</kbd> <span data-es="puedes abrir el vídeo en una ventana flotante si tu navegador lo permite.">to open a picture-in-picture window if your browser supports it.</span></p></details>
+        </article>
+        <article><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+          <h3 data-es="Chat en la misma pestaña">Chat in the same tab</h3>
+          <p data-es="Abre el panel lateral, elige un apodo y comenta la escena. Puedes ver cuándo escribe la otra persona, citar mensajes, editar tus textos y reaccionar a cada burbuja.">Open the sidebar, pick a nickname and talk about the scene. See when your friend is typing, quote messages, edit your own texts and react to individual messages.</p>
+          <details><summary data-es="Atajos y horarios">Shortcuts and timestamps</summary><p data-es="Con el campo vacío, pulsa ↑ para editar tu último texto. Usa Esc para cancelar y Enter para enviar. Pasa el cursor por la hora de un mensaje para consultar la hora local, la UTC y la del remitente si su zona es distinta. El botón de flecha te lleva al final del chat.">With the input empty, press ↑ to edit your last text. Press Esc to cancel or Enter to send. Hover over a timestamp for local time, UTC and the sender’s time if their time zone differs. Use the down arrow button to jump to the latest message.</p></details>
+        </article>
+        <article><svg class="icon" aria-hidden="true"><use href="#call"/></svg>
+          <h3 data-es="Una cara lo dice todo">Catch every reaction</h3>
+          <p data-es="Inicia una videollamada en el panel para ver la reacción de tu acompañante. Silencia el micro o apaga la cámara sin cortar la llamada.">Start a video call in the sidebar to see your friend’s face when the plot twists. Mute your mic or turn off your camera without ending the call.</p>
+          <details><summary data-es="Controles de llamada">Call controls</summary><p data-es="Puedes aceptar o rechazar una invitación, ver tu propia imagen en pequeño y colgar cuando quieras. Un indicador avisa si la otra persona ha silenciado el micrófono. El navegador te pedirá acceso a la cámara y al micro. Si aceptas sin poder activarlos, puedes seguir la llamada como espectador.">Accept or decline an invitation, check your own preview and hang up at any time. An indicator shows when your friend is muted. Your browser will ask for camera and microphone access. If you accept a call without access, you can still watch.</p></details>
+        </article>
+        <article><svg class="icon" aria-hidden="true"><use href="#mic"/></svg>
+          <h3 data-es="Voz, imágenes y GIFs">Voice, pictures and GIFs</h3>
+          <p data-es="Graba una nota de voz, pega una imagen desde el portapapeles o busca el GIF perfecto entre las tendencias y los resultados de Klipy.">Record a voice note, paste an image from your clipboard or find the perfect GIF with Klipy’s search and trending picks.</p>
+          <details><summary data-es="Antes y después de enviar">Before and after sending</summary><p data-es="Revisa la miniatura de la imagen y su tamaño antes de confirmar. Puedes descartar la foto o la grabación. Las notas tienen una onda de audio que permite saltar a otra parte. Las imágenes se comprimen cuando corresponde y los archivos viajan por partes. Haz clic en una imagen recibida para abrirla en otra pestaña.">Check the image preview and file size before sending. You can discard a picture or recording. Jump to any point in a voice note using its waveform. The script compresses images when appropriate and sends files in chunks. Click a picture you receive to open it in another tab.</p></details>
+        </article>
+        <article><svg class="icon" aria-hidden="true"><use href="#smile"/></svg>
+          <h3 data-es="Reacciones a lo grande">Go big with reactions</h3>
+          <p data-es="Lanza emojis que flotan en ambas pantallas, manda un zumbido que hace temblar la imagen o celebra el final con fuegos artificiales.">Send emojis floating across both screens, give your friend a screen-shaking buzz or celebrate the finale with fireworks.</p>
+          <details><summary data-es="13 efectos y 8 sonidos">13 effects and 8 sounds</summary><p data-es="Elige entre confeti, fuegos artificiales, tomate, baile, mirada, sonrisa pícara, golpes en la puerta, oveja, ceja levantada, asco, gato escondido, corazón roto y tormenta.">Choose from confetti, fireworks, a tomato splat, a dance, a stare, a smirk, a knock, a sheep, a raised eyebrow, a disgusted face, a hiding cat, a broken heart and a thunderstorm.</p><p data-es="También hay abucheos, besos, pedorretas, risas, risas malvadas, aplausos, bofetadas y ronquidos. La barra recuerda tus emojis recientes.">Sounds include boos, kisses, farts, laughter, evil laughter, applause, slaps and snores. The emoji bar remembers your recent picks.</p></details>
+        </article>
+        <article><svg class="icon" aria-hidden="true"><use href="#game"/></svg>
+          <h3 data-es="¿Quién elige la próxima?">Who picks the next movie?</h3>
+          <p data-es="Decididlo con una partida de piedra, papel o tijera. O abrid una votación y puntuad la peli del 1 al 10, con medios puntos incluidos.">Settle it with a round of rock, paper, scissors. Or rate the movie from 1 to 10 in half-point steps and compare your scores.</p>
+          <details><summary data-es="Votos y marcador">Voting and scores</summary><p data-es="El menú de la estrella abre las dos actividades. Las elecciones se revelan cuando los dos habéis jugado. El juego lleva el marcador y la votación calcula la media. Si dais la misma nota, hay confeti.">Click the star to open either activity. Your choices stay hidden until both of you have played. The game keeps score and the poll shows your average. Give the same rating and you’ll see confetti.</p></details>
+        </article>
+      </div>
+    </section>
+    <section id="demo" class="section">
+      <div class="wrap">
+        <h2><span data-es="Si tú pausas,">You pause,</span> <em data-es="yo pauso.">I pause.</em></h2>
+        <p data-es="Pausa el vídeo, abre la otra pantalla o escribe en el chat. Esta demo simula las respuestas y funciona sin Netflix.">Pause the video, check the other screen or send a message. This demo simulates replies and runs without Netflix.</p>
+        <div class="demo-stage">
+          <div class="screens">
+            <div class="player">
+              <h3 data-es="Tu pantalla">Your screen</h3>
+              <div class="scene"><canvas width="800" height="400" aria-label="A rocket flies past planets and stars" data-es-label="Un cohete vuela entre planetas y estrellas"></canvas></div>
+              <div class="controls">
+                <button class="play" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+                <span class="time">0:00</span>
+                <input type="range" min="0" max="30" step="0.1" value="0" aria-label="Playback position in seconds" data-es-label="Posición en segundos">
+                <button class="speed" aria-label="Change speed">1×</button>
+              </div>
+            </div>
+            <button class="peer-toggle" aria-controls="peer-preview" aria-pressed="false" aria-label="Show the other screen" data-es-label="Mostrar la otra pantalla">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg>
+              <span data-es="Otra pantalla">Their screen</span>
+            </button>
+            <button class="open-chat" aria-controls="demo-sidebar" aria-label="Open chat" data-es-label="Abrir chat" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+            </button>
+          </div>
+          <section class="demo-chat" id="demo-sidebar" aria-labelledby="chat-title">
+            <div class="chat-heading">
+              <button class="close-chat" aria-label="Hide chat" data-es-label="Ocultar chat">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              </button>
+              <div>
+                <h3 id="chat-title"><img src="icono.svg" alt="" width="18" height="18">Chat2Peer</h3>
+                <span class="chat-tag" data-es="Simulación">Simulation</span>
+              </div>
+              <span class="connected" data-es="Conectado">Connected</span>
+            </div>
+            <div class="chat-log" role="log" tabindex="0" aria-label="Conversation with Alex" data-es-label="Conversación con Alex">
+              <div class="bubble" data-es="¿Todo listo para despegar? 🚀">Ready for liftoff? 🚀</div>
+              <div class="bubble mine" data-es="Ya tengo las palomitas 🍿">Got my popcorn 🍿</div>
+              <div class="bubble" data-es="¡Allá vamos!">Here we go!</div>
+            </div>
+            <div class="chat-activity">
+              <svg class="icon" aria-hidden="true"><use href="#sync"/></svg>
+              <span role="status"></span>
+            </div>
+            <div class="effects">
+              <button data-effect="emoji" aria-label="Laugh" data-es-label="Risa">😂</button>
+              <button data-effect="emoji" aria-label="Surprise" data-es-label="Sorpresa">😲</button>
+              <button data-effect="emoji" aria-label="Crying" data-es-label="Llanto">😭</button>
+              <button data-effect="heart" aria-label="Hearts" data-es-label="Corazones">❤️</button>
+              <button data-effect="emoji" aria-label="Fire" data-es-label="Fuego">🔥</button>
+              <button data-effect="emoji" aria-label="Kiss" data-es-label="Beso">😘</button>
+              <button data-effect="confetti" aria-label="Confetti" data-es-label="Confeti">🎉</button>
+            </div>
+            <div class="chat-input">
+              <form class="composer">
+                <input type="text" maxlength="240" autocomplete="off" aria-label="Demo message" data-es-label="Mensaje de prueba" placeholder="Message…" data-es-placeholder="Mensaje…">
+                <button type="submit" aria-label="Send message" data-es-label="Enviar mensaje" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg>
+                </button>
+              </form>
+              <button data-effect="buzz" aria-label="Buzz" data-es-label="Zumbido">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4" width="6" height="16" rx="2"/><path d="M5 7q2 5 0 10M19 7q-2 5 0 10M2 9q1 3 0 6M22 9q-1 3 0 6"/></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="instalar">
+      <h2><span data-es="Preparados, listos…">Ready, set…</span> <em data-es="¡play!">play!</em></h2>
+      <ol>
+        <li><h3 data-es="Prepara el navegador">Set up your browser</h3><p><span data-es="Cada persona necesita acceso al título en Netflix y un gestor de scripts de usuario, como">You’ll both need access to the title on Netflix and a userscript manager such as</span> <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a><span data-es=". Usad un navegador de escritorio compatible.">. Use a compatible desktop browser.</span></p></li>
+        <li><h3 data-es="Instala Chat2Peer">Install Chat2Peer</h3><p data-es="Abrid el archivo del script en cada navegador y confirmad la instalación en el gestor. Si se muestra el código, importadlo desde el gestor. Recargad Netflix.">Open the script file in each browser and confirm installation in the userscript manager. If you see the source code, import it through the manager. Reload Netflix.</p>
+          <a class="button primary" id="script" href="Chat2Peer-Netflix.user.js"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-es="Abrir script">Open script</span></a></li>
+        <li><h3 data-es="Entrad los dos">Join the lounge</h3><p><span data-es="Abrid el mismo título y pulsad el botón rojo de chat. Comprobad en ajustes que usáis el mismo servidor. Pulsad">Open the same title and click the red chat button. Check that you’re both using the same server in settings. Click</span> <b>Enter Lounge</b> <span data-es="y esperad a que el indicador confirme la conexión.">and wait for the status indicator to confirm the connection.</span></p></li>
+      </ol>
+      <aside><b data-es="Antes de entrar">Before you join</b> <span data-es="· El servidor reúne a quienes están conectados, sin códigos de sala ni verificación de identidad. Para aseguraros de coincidir, usad un servidor reservado para los dos.">· The server connects people who are online without room codes or identity checks. To make sure you reach each other, use a server reserved for the two of you.</span></aside>
+    </section>
+    <section class="wrap section faq" id="preguntas">
+      <h2><span data-es="Preguntas">Frequently asked</span> <em data-es="frecuentes.">questions.</em></h2>
+      <div>
+        <details><summary data-es="¿Se comparte mi pantalla o mi cuenta?">Does Chat2Peer share my screen or account?</summary><p data-es="Cada navegador reproduce su propio vídeo de Netflix. Chat2Peer intercambia órdenes de reproducción, como «pausa en el segundo 42». Cada persona necesita poder ver ese contenido en su cuenta. El proyecto es independiente de Netflix.">Each browser plays its own Netflix video. Chat2Peer exchanges playback commands like “pause at 42 seconds.” Each person needs access to the title on their account. Chat2Peer is independent of Netflix.</p></details>
+        <details><summary data-es="¿Qué significa que el chat sea P2P?">What does P2P chat mean?</summary><p data-es="El servidor de señalización usa WebSocket para presentar los navegadores. Después, WebRTC transporta los mensajes y las llamadas por una conexión cifrada entre ambos. El servidor del proyecto no guarda un historial del chat. Los GIFs, algunos sonidos, imágenes y las comprobaciones de versiones usan servicios externos.">A signaling server introduces the browsers over WebSocket. WebRTC then carries messages and calls over an encrypted connection between them. The project’s server doesn’t store chat history. GIFs, some sounds and images, and update checks use external services.</p></details>
+        <details><summary data-es="¿Se puede usar sin Netflix?">Can I use it without Netflix?</summary><p><span data-es="Hay un">There’s a</span> <a id="lounge" href="public/index.html" data-es="chat web independiente">standalone web chat</a> <span data-es="con texto, respuestas, edición, horarios, GIFs, emojis flotantes y zumbidos. Para probarlo con el servidor local en marcha, abre dos pestañas y pulsa">with text, replies, editing, timestamps, GIFs, floating emojis and buzzes. To try it while the local server is running, open two tabs and click</span> <b>Enter Lounge</b> <span data-es="en ambas. El chat web no incluye el reproductor sincronizado, las llamadas, las notas de voz ni los juegos del script.">in both. The web chat doesn’t include the script’s synced playback, calls, voice notes or games.</span></p></details>
+        <details><summary data-es="¿Y si se corta la conexión?">What if the connection drops?</summary><p><span data-es="El script intenta reconectar y recuperar la sesión al recargar. Si no lo consigue, pulsa la flecha circular para iniciar una conexión nueva. Algunas redes bloquean WebRTC y los cambios del reproductor de Netflix pueden afectar a la sincronización. Para salir, pulsa el indicador de estado y elige">The script tries to reconnect and restore your session after a reload. If that fails, click the circular arrow to start a fresh connection. Some networks block WebRTC and changes to the Netflix player may affect sync. To leave, click the status indicator and choose</span> <b>Disconnect</b><span data-es=". Cerrar el panel solo lo oculta.">. Closing the sidebar just hides it.</span></p></details>
+        <details><summary data-es="¿Cómo cambio el servidor o actualizo el script?">How do I change servers or update the script?</summary><p><span data-es="Abre el engranaje del panel. Ahí puedes guardar un apodo, indicar la URL WebSocket de tu servidor o restaurar la predeterminada. El script busca actualizaciones en GitHub al abrir el panel por primera vez. También puedes pulsar">Click the gear in the sidebar to save a nickname, enter your server’s WebSocket URL or restore the default. The script checks GitHub for updates the first time you open the sidebar. You can also click</span> <b>Check for updates</b>.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#inicio"><img src="icono.svg" alt="" width="40" height="40">Chat2Peer</a>
+    <a href="https://github.com/argorar/Chat2Peer" target="_blank" rel="noopener" data-es="Código abierto · MIT ↗">Open source · MIT ↗</a>
+    <a href="#inicio" data-es="Volver arriba ↑">Back to top ↑</a>
+  </footer>
+</body>
+</html>

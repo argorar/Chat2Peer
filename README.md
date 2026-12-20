@@ -26,6 +26,50 @@ WebRTC requires an exchange of connection information (called SDP Offers/Answers
 2. **Signaling Phase:** They connect to the Server's WebSocket (`/ws`) to securely exchange connection parameters.
 3. **P2P Phase:** A direct WebRTC Data Channel is established between the two browsers. All subsequent chat messages and emoji animations are sent horizontally across this P2P channel, completely bypassing the server.
 
+### Feature Workflows & Sequence Diagrams
+
+#### 1. Typing Indicator (`diagrams/typing.svg`)
+
+Manages real-time typing status over the P2P Data Channel with debounce and idle timers:
+
+![Typing Indicator Flow](diagrams/typing.svg)
+
+- **State Notification:** Sends `{ type: 'typing', isTyping: true }` via `RTCDataChannel` as soon as the user types into the input field.
+- **Debounce & Inactivity:** Resets a 2.5-second inactivity timeout on subsequent keypresses without saturating the channel. If 2.5 seconds elapse without typing, it emits `{ type: 'typing', isTyping: false }`.
+- **Automatic Reset on Send:** Immediately cancels active timers and dispatches `{ type: 'typing', isTyping: false }` before sending `{ type: 'text', content: '...' }`, hiding the typing bubble on the receiving peer.
+
+#### 2. P2P Voice Notes (`diagrams/audio.svg`)
+
+Enables direct peer-to-peer voice recording, segmentation, and playback:
+
+![Audio Streaming Flow](diagrams/audio.svg)
+
+- **Audio Capture:** Uses the HTML5 `MediaRecorder` API with `getUserMedia({ audio: true })` to capture audio streams in WebM/Opus format.
+- **Chunking (16 KB):** Converts the audio `Blob` into Base64 and splits it into 16 KB chunks (`CHUNK_SIZE = 16384`) to prevent buffer overflows and respect `RTCDataChannel` message size limits.
+- **Chunked Transport & Reassembly:** Sequentially transmits `{ type: 'audio_chunk', id, index, total, chunk, duration }`. The receiving peer reassembles ordered chunks into an audio Blob and creates an `ObjectURL` for native HTML5 audio playback.
+
+#### 3. Video Playback Synchronization (`diagrams/events.svg`)
+
+Maintains bidirectional video sync between peers for the Netflix extension (`Chat2Peer-Netflix.user.js`):
+
+![Video Event Sync Flow](diagrams/events.svg)
+
+- **Native Event Capture:** Detects native playback actions (`pause`, `play`, `seek`, `speed`) directly from the video player and Netflix controls.
+- **P2P Sync Payload:** Dispatches action commands `{ type: 'sync', action: 'pause'|'play'|'seek'|'speed', speed: rate, time: timestamp }` through the `RTCDataChannel`.
+- **Echo-Loop Prevention:** Uses an `isApplyingRemoteUpdate` (`suppressBroadcast`) flag to ignore locally fired events while applying remote commands (`player.pause()`, `player.seek()`, `player.setPlaybackRate()`), preventing infinite feedback loops between peers.
+
+#### 4. Video Call Signaling (`diagrams/videocall.svg`)
+
+Shows the messages exchanged to invite, accept, negotiate and end a video call, along with camera and track handling.
+
+![Video Call Signaling Flow](diagrams/videocall.svg)
+
+#### 5. Video Call States (`diagrams/videocall_state.svg`)
+
+Shows the call states and transitions for invitations, acceptance, cancellation, connection and termination.
+
+![Video Call State Diagram](diagrams/videocall_state.svg)
+
 ## Features
 
 - **True P2P:** Messages are completely private and never pass through a central database.
