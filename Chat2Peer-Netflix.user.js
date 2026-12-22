@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.23.6
+// @version      1.24.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -570,6 +570,13 @@
 #c2p-sidebar .c2p-rps button{cursor:pointer}
 #c2p-sidebar .c2p-rps-hands button:is(:hover,:focus-visible),#c2p-sidebar .c2p-rps-hands .c2p-winner{background:#57416f;border-color:#cbabff}
 #c2p-sidebar .c2p-rps-action{display:block;margin:10px auto 0;padding:5px 12px;border:0;border-radius:16px;background:#ffffff0e;color:#e0d4ff;font-size:12px}
+#c2p-sidebar .c2p-tricky{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:198px;margin:10px auto}
+#c2p-sidebar .c2p-tricky button{aspect-ratio:1;min-width:0;padding:0;background:#ffffff09;border:1px solid #ffffff24;border-radius:10px;color:#cfb4ff;font:700 26px/1 sans-serif}
+#c2p-sidebar .c2p-tricky button:disabled{cursor:default;opacity:1}
+#c2p-sidebar .c2p-tricky button[data-mark="O"]{color:#78dfda}
+#c2p-sidebar .c2p-tricky button:enabled:is(:hover,:focus-visible){background:#ffffff1f;border-color:#cbabff}
+#c2p-sidebar .c2p-tricky button:enabled:hover::before{content:attr(data-mark);opacity:.55}
+#c2p-sidebar .c2p-tricky button.c2p-winner{background:#ffe39a22;border-color:#ffcf66;color:#ffe39a}
 #c2p-sidebar .c2p-rps-action:hover{background:#ffffff20}
 #c2p-sidebar .c2p-rating{flex:none;padding:14px;background:linear-gradient(145deg,#30291f,#202024 60%);border:1px solid #514332;border-radius:16px;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
 #c2p-sidebar .c2p-rating-title{color:#ffcf66;font-weight:600;overflow-wrap:anywhere;margin-bottom:6px}
@@ -848,6 +855,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
             <div class="c2p-activity-list">
               <button type="button" id="c2p-start-rating"><span aria-hidden="true">★</span>Rating poll</button>
               <button type="button" id="c2p-start-rps"><span aria-hidden="true">✊</span>Rock Paper Scissors</button>
+              <button type="button" id="c2p-start-tricky"><span aria-hidden="true">⊞</span>Tricky</button>
             </div>
           </div>
         </div>
@@ -1316,7 +1324,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     document.addEventListener('pointerdown', e => {
       if (!menu.hidden && !activities.contains(e.target)) setActivityMenu(false);
     }, true);
-    for (const [id, start] of [['c2p-start-rating', startRating], ['c2p-start-rps', startRps]]) {
+    for (const [id, start] of [['c2p-start-rating', startRating], ['c2p-start-rps', startRps], ['c2p-start-tricky', startTricky]]) {
       document.getElementById(id).addEventListener('click', () => {
         setActivityMenu(false);
         start();
@@ -2121,10 +2129,14 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   let rpsPeerId = null, rpsMine = 0, rpsTheirs = 0;
   let rpsRound = 0, rps = null;
 
-  function sendRps(action, fields = {}) {
+  function sendRps(action, fields) {
+    return sendGame('rps', rpsRound, action, fields);
+  }
+
+  function sendGame(type, round, action, fields = {}) {
     if (dataChannel?.readyState !== 'open') return false;
     try {
-      dataChannel.send(JSON.stringify({ type: 'rps', round: rpsRound, action, ...fields }));
+      dataChannel.send(JSON.stringify({ type, round, action, ...fields }));
       return true;
     } catch (error) {
       console.warn('[C2P] Game send failed', error);
@@ -2163,36 +2175,41 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     score.textContent = `${rpsMine} – ${rpsTheirs}`;
     const game = { card, hands, status, score, cancel, move: null, peerReady: false };
     rps = game;
-    rpsLabels.forEach((label, i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.innerHTML = `<span aria-hidden="true">${rpsHands[i]}</span>${label}`;
-      button.addEventListener('click', () => {
-        if (rps !== game || game.move !== null) return;
-        if (!sendRps('ready')) {
-          status.textContent = 'Could not send. Try again.';
-          return;
-        }
-        game.move = i;
-        hands.replaceChildren();
-        status.textContent = `${rpsHands[i]} ${label} selected. Waiting for your peer…`;
-        revealRpsIfReady();
-      });
-      hands.appendChild(button);
-    });
+    chooseHand(game, sendRps);
     cancel.addEventListener('click', () => {
       if (rps === game && sendRps('cancel')) closeRps('Round canceled.');
     });
     appendMsg(card);
   }
 
-  function revealRpsIfReady() {
-    if (rps.move === null || !rps.peerReady) return;
-    if (sendRps('move', { move: rps.move })) {
-      rps.cancel.remove();
-      rps.status.textContent = 'Revealing hands…';
+  function chooseHand(game, send) {
+    const { hands, status } = game;
+    rpsLabels.forEach((label, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span aria-hidden="true">${rpsHands[i]}</span>${label}`;
+      button.addEventListener('click', () => {
+        if (game.move !== null) return;
+        if (!send('ready')) {
+          status.textContent = 'Could not send. Try again.';
+          return;
+        }
+        game.move = i;
+        hands.replaceChildren();
+        status.textContent = `${rpsHands[i]} ${label} selected. Waiting for your peer…`;
+        revealIfReady(game, send);
+      });
+      hands.appendChild(button);
+    });
+  }
+
+  function revealIfReady(game, send) {
+    if (game.move === null || !game.peerReady) return;
+    if (send('move', { move: game.move })) {
+      game.cancel.disabled = true;
+      game.status.textContent = 'Revealing hands…';
     } else {
-      rps.status.textContent = 'Could not share your hand. Cancel the round and try again.';
+      game.status.textContent = 'Could not share your hand. Cancel the round and try again.';
     }
   }
 
@@ -2219,20 +2236,24 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (!rps || d.round !== rpsRound) return;
     if (d.action === 'cancel') {
       closeRps('Round canceled.');
-    } else if (d.action === 'ready' && !rps.peerReady) {
-      rps.peerReady = true;
-      rps.status.textContent = 'Your peer is ready. Choose a hand.';
-      revealRpsIfReady();
-    } else if (d.action === 'move' && rps.peerReady && rps.move !== null
-        && Number.isInteger(d.move) && d.move >= 0 && d.move < rpsHands.length) {
-      finishRps(d.move);
+    } else {
+      handleHand(rps, d, sendRps, finishRps);
     }
   }
 
-  function finishRps(theirs) {
+  function handleHand(game, d, send, finish) {
+    if (d.action === 'ready' && !game.peerReady) {
+      game.peerReady = true;
+      game.status.textContent = 'Your peer is ready. Choose a hand.';
+      revealIfReady(game, send);
+    } else if (d.action === 'move' && game.peerReady && game.move !== null
+        && Number.isInteger(d.move) && d.move >= 0 && d.move < rpsHands.length) {
+      finish(d.move, (game.move - d.move + 3) % 3);
+    }
+  }
+
+  function finishRps(theirs, result) {
     const { card, hands, score, move } = rps;
-    // Each hand beats the preceding one in the circular list.
-    const result = (move - theirs + 3) % 3;
     if (result === 1) rpsMine++;
     if (result === 2) rpsTheirs++;
     closeRps(['Tie! No points awarded.', 'You win! +1', 'Peer wins! +1'][result]);
@@ -2253,6 +2274,137 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (!userScrolledUp) scrollToBottom(false);
   }
 
+  const trickyLines = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+  let trickyRound = 0, tricky = null;
+
+  function sendTricky(action, fields) {
+    return sendGame('tricky', trickyRound, action, fields);
+  }
+
+  function startTricky() {
+    if (tricky) {
+      tricky.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else if (sendTricky('open', { round: trickyRound + 1 })) {
+      openTricky();
+      scrollToBottom(true);
+    }
+  }
+
+  function openTricky() {
+    trickyRound++;
+    const card = document.createElement('div');
+    card.className = 'c2p-rps';
+    card.innerHTML = `
+      <div class="c2p-rps-title">Tricky</div>
+      <div class="c2p-rps-status">Win Rock Paper Scissors to go first as X.</div>
+      <div class="c2p-rps-hands"></div>
+      <div class="c2p-rps-status" role="status">Choose a hand.</div>
+      <button type="button" class="c2p-rps-action">Cancel game</button>`;
+    const game = {
+      card, hands: card.querySelector('.c2p-rps-hands'),
+      info: card.querySelector('.c2p-rps-status'),
+      status: card.querySelector('[role="status"]'),
+      cancel: card.querySelector('button'), move: null, peerReady: false
+    };
+    tricky = game;
+    game.cancel.addEventListener('click', () => {
+      if (tricky === game && sendTricky('cancel')) closeTricky('Game canceled.');
+    });
+    chooseHand(game, sendTricky);
+    appendMsg(card);
+  }
+
+  function handleTricky(d) {
+    if (d.action === 'open') {
+      if (!tricky && d.round === trickyRound + 1) openTricky();
+      return;
+    }
+    if (!tricky || d.round !== trickyRound) return;
+    if (d.action === 'cancel') {
+      closeTricky('Game canceled.');
+    } else if (!tricky.board) {
+      handleHand(tricky, d, sendTricky, finishTrickyHands);
+    } else if (d.action === 'place') {
+      placeTricky(tricky, d.cell, false);
+    }
+  }
+
+  function finishTrickyHands(theirs, result) {
+    const game = tricky;
+    const { hands, status, cancel } = game;
+    cancel.disabled = false;
+    if (!result) {
+      status.textContent = `Tie! Both chose ${rpsHands[theirs]}. Choose again.`;
+      game.move = null;
+      game.peerReady = false;
+      chooseHand(game, sendTricky);
+      return;
+    }
+    game.mine = result === 1 ? 'X' : 'O';
+    game.turn = 'X';
+    game.info.textContent = `You ${rpsHands[game.move]} · ${game.mine}   |   Peer ${rpsHands[theirs]} · ${result === 1 ? 'O' : 'X'}`;
+    game.board = Array(9).fill('');
+    hands.className = 'c2p-tricky';
+    game.cells = game.board.map((_, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.mark = game.mine;
+      button.setAttribute('aria-label', `Row ${1 + Math.floor(i / 3)}, column ${1 + i % 3}`);
+      button.addEventListener('click', () => placeTricky(game, i, true));
+      hands.appendChild(button);
+      return button;
+    });
+    updateTrickyTurn(game);
+    if (!userScrolledUp) scrollToBottom(false);
+  }
+
+  function updateTrickyTurn(game) {
+    const myTurn = game.mine === game.turn;
+    game.status.textContent = myTurn ? `Your turn (${game.turn})` : `Peer’s turn (${game.turn})`;
+    game.cells.forEach((button, i) => {
+      button.disabled = !myTurn || !!game.board[i];
+    });
+    // Only the moving player can cancel, so cancellation cannot race a winning move.
+    game.cancel.disabled = !myTurn;
+  }
+
+  function placeTricky(game, cell, local) {
+    if (game !== tricky || local !== (game.turn === game.mine)
+        || !Number.isInteger(cell) || game.board[cell] !== '') return;
+    if (local && !sendTricky('place', { cell })) {
+      game.status.textContent = 'Could not send. Try again.';
+      return;
+    }
+    game.board[cell] = game.turn;
+    const button = game.cells[cell];
+    button.textContent = button.dataset.mark = game.turn;
+    button.setAttribute('aria-label', button.getAttribute('aria-label') + ', ' + game.turn);
+    const line = trickyLines.find(indices => indices.every(i => game.board[i] === game.turn));
+    if (line) {
+      line.forEach(i => game.cells[i].classList.add('c2p-winner'));
+      closeTricky(local ? 'You win!' : 'Peer wins!');
+      if (local) triggerCelebrationEffect();
+      else triggerRainEffect();
+    } else if (game.board.every(Boolean)) {
+      closeTricky('Draw!');
+    } else {
+      game.turn = game.turn === 'X' ? 'O' : 'X';
+      updateTrickyTurn(game);
+    }
+  }
+
+  function closeTricky(message) {
+    if (tricky.board) tricky.cells.forEach(button => button.disabled = true);
+    else tricky.hands.replaceChildren();
+    tricky.cancel.remove();
+    tricky.status.textContent = message;
+    tricky = null;
+  }
+
   function setInputEnabled(on) {
     const i=document.getElementById('c2p-msg-input'),s=document.getElementById('c2p-send-btn'),g=document.getElementById('c2p-gif-btn'),m=document.getElementById('c2p-mic-btn'),n=document.getElementById('c2p-nudge-btn'),v=document.getElementById('c2p-video-btn');
     if(i)i.disabled=!on; if(s)s.disabled=!on; if(g)g.disabled=!on; if(m)m.disabled=!on; if(n)n.disabled=!on || nudgeCooldown; if(v)v.disabled=!on;
@@ -2261,6 +2413,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       closeEmojiMenu();
       setActivityMenu(false);
       document.getElementById('c2p-rps-again')?.remove();
+      if (tricky) closeTricky('Game closed. Peer disconnected.');
       if (rps) closeRps('Round closed. Peer disconnected.');
       if (rating) finishRating('Poll closed. Peer disconnected.');
     }
@@ -3510,7 +3663,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   function setupDC() {
     ratingRound = 0;
-    rpsRound = 0;
+    rpsRound = trickyRound = 0;
     dataChannel.onopen = () => {
       sendRps('hello', { from: clientId });
       setInputEnabled(true);
@@ -3528,6 +3681,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         else if (d.type === 'sync') handleSyncMessage(d);
         else if (d.type === 'rating') handleRating(d);
         else if (d.type === 'rps') handleRps(d);
+        else if (d.type === 'tricky') handleTricky(d);
         else if (d.type === 'typing') showRemoteTyping(!!d.isTyping);
         else if (d.type === 'text') { showRemoteTyping(false); displayUserMessage(d.content, 'received', false, d.nickname, false, d.replyTo, d.id, d.timestamp, d.tz); }
         else if (d.type === 'edit_text') { applyMessageEdit(d.id, d.content); }
@@ -7211,104 +7365,150 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       container.appendChild(rainCanvas);
     }
 
-    const dpr = window.devicePixelRatio || 1;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    rainCanvas.width = Math.floor(w * dpr);
-    rainCanvas.height = Math.floor(h * dpr);
+    if (rainAnimId !== null) cancelAnimationFrame(rainAnimId);
     const ctx = rainCanvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-
-    if (rainAnimId) cancelAnimationFrame(rainAnimId);
-
-    const drops = Array.from({ length: 160 }, () => ({
-      x: Math.random() * (w + 120),
-      y: Math.random() * -h,
-      len: 14 + Math.random() * 18,
-      speed: 12 + Math.random() * 9,
-      wind: -2.2 - Math.random() * 0.8,
-      alpha: 0.25 + Math.random() * 0.4,
-      width: 1 + Math.random() * 0.8
-    }));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = 4600;
+    const start = performance.now();
+    let last = start;
+    let w, h, dpr, shade, glow, bolt;
     const splashes = [];
-    const DURATION = 4600;
-    const startTime = performance.now();
-    let lastTime = startTime;
+    const drops = [];
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      rainCanvas.width = Math.ceil(w * dpr);
+      rainCanvas.height = Math.ceil(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      shade = ctx.createLinearGradient(0, 0, 0, h);
+      shade.addColorStop(0, 'rgba(6, 17, 40, .42)');
+      shade.addColorStop(.55, 'rgba(16, 35, 58, .14)');
+      shade.addColorStop(1, 'rgba(18, 45, 69, .32)');
+
+      // Keep the same branching silhouette throughout the lightning pulse.
+      const origin = w * .76;
+      glow = ctx.createRadialGradient(origin, 0, 0, origin, 0, Math.max(1, h * .82));
+      glow.addColorStop(0, '#e1eeff');
+      glow.addColorStop(1, 'rgba(116, 163, 255, 0)');
+      bolt = new Path2D();
+      function strike(x, y, length, slope, main) {
+        bolt.moveTo(x, y);
+        const segments = main ? 32 : 12;
+        for (let i = 1; i <= segments; i++) {
+          const dy = length / segments;
+          x += dy * (slope + Math.random() * 2.4 - 1.2);
+          y += dy;
+          bolt.lineTo(x, y);
+          if (main && (i === 8 || i === 19)) {
+            strike(x, y, length * .32, i === 8 ? .8 : -1, false);
+            bolt.moveTo(x, y);
+          }
+        }
+      }
+      strike(origin, 0, Math.min(h * .43, w * .55), -.32, true);
+
+      splashes.length = drops.length = 0;
+      const count = Math.min(620, Math.max(80, Math.round(w * h / 3600)));
+      for (let i = 0; i < (reduced ? count / 3 : count); i++) {
+        const depth = Math.random() ** 1.6;
+        const speed = (520 + 980 * depth) * (reduced ? .32 : 1);
+        drops.push({
+          x: Math.random() * w, y: Math.random() * h, speed,
+          length: speed * (.014 + Math.random() * .012),
+          width: .65 + depth * 1.15, alpha: .19 + depth * .54,
+          ground: h - Math.random() * 24, drift: Math.random() * .05
+        });
+      }
+    }
 
     function animate(now) {
-      const elapsed = now - startTime;
-      const step = Math.min(32, Math.max(4, now - lastTime)) / 16.67;
-      lastTime = now;
-      ctx.clearRect(0, 0, w, h);
-
-      if (elapsed >= DURATION) {
-        if (rainCanvas) {
-          rainCanvas.remove();
-          rainCanvas = null;
-        }
-        rainAnimId = null;
+      const elapsed = now - start;
+      if (elapsed >= duration) {
+        rainCanvas.remove();
+        rainCanvas = rainAnimId = null;
         return;
       }
-
-      const fadeIn = Math.min(1, elapsed / 300);
-      const fadeOut = elapsed > DURATION - 900 ? Math.max(0, (DURATION - elapsed) / 900) : 1;
-      const globalAlpha = fadeIn * fadeOut;
-
-      // Subtle atmospheric dim + brief thunder flash
-      ctx.fillStyle = `rgba(10, 14, 22, ${0.18 * globalAlpha})`;
+      if (w !== window.innerWidth || h !== window.innerHeight ||
+          dpr !== Math.min(2, window.devicePixelRatio || 1)) resize();
+      const dt = Math.min(.05, Math.max(0, now - last) / 1000);
+      last = now;
+      const fade = Math.min(1, elapsed / 360, (duration - elapsed) / 900);
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = shade;
       ctx.fillRect(0, 0, w, h);
 
-      let flash = 0;
-      if (elapsed >= 220 && elapsed < 380) flash = Math.sin(((elapsed - 220) / 160) * Math.PI) * 0.22;
-      else if (elapsed >= 430 && elapsed < 590) flash = Math.sin(((elapsed - 430) / 160) * Math.PI) * 0.14;
-      if (flash > 0) {
-        ctx.fillStyle = `rgba(215, 228, 255, ${flash})`;
+      if (!reduced && elapsed > 240 && elapsed < 860) {
+        const flash = Math.min(1, (elapsed - 240) / 85) * ((860 - elapsed) / 535) ** 2;
+        ctx.globalAlpha = flash * .55;
+        ctx.fillStyle = glow;
         ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#94bcff';
+        ctx.lineWidth = 7;
+        ctx.globalAlpha = flash * .18;
+        ctx.stroke(bolt);
+        ctx.strokeStyle = '#edf9ff';
+        ctx.lineWidth = 1.55;
+        ctx.globalAlpha = flash;
+        ctx.stroke(bolt);
       }
 
-      const spawning = elapsed < DURATION - 900;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < drops.length; i++) {
-        const d = drops[i];
-        d.x += d.wind * step;
-        d.y += d.speed * step;
-
-        if (d.y > h) {
-          if (splashes.length < 30 && Math.random() < 0.35) {
-            splashes.push({ x: d.x, y: h - 4 - Math.random() * 14, r: 2, maxR: 8 + Math.random() * 6, alpha: 0.45 });
+      const wind = .14 + .07 * Math.sin(elapsed * .0022);
+      ctx.strokeStyle = '#d6efff';
+      for (const d of drops) {
+        const slope = wind + d.drift;
+        d.x -= slope * d.speed * dt;
+        d.y += d.speed * dt;
+        if (d.x < -d.length * slope) d.x += w + d.length * slope;
+        if (d.y >= d.ground) {
+          if (!reduced && d.width > 1.3 && splashes.length < 36 && elapsed < duration - 400) {
+            splashes.push({ x: d.x, y: d.ground, age: 0, size: 9 + Math.random() * 11 });
           }
-          if (spawning) {
-            d.x = Math.random() * (w + 120);
-            d.y = -d.len - Math.random() * 60;
-          } else {
-            continue;
-          }
+          d.x = Math.random() * w;
+          d.y = -Math.random() * 60;
         }
-
-        ctx.strokeStyle = `rgba(195, 220, 248, ${d.alpha * globalAlpha})`;
+        // Draw a bright leading tip and a lighter trail along the direction of travel.
         ctx.lineWidth = d.width;
+        ctx.globalAlpha = fade * d.alpha * .52;
         ctx.beginPath();
         ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x + d.wind * 1.4, d.y + d.len);
+        ctx.lineTo(d.x + slope * d.length, d.y - d.length);
+        ctx.stroke();
+        ctx.globalAlpha = fade * d.alpha;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + slope * d.length * .32, d.y - d.length * .32);
         ctx.stroke();
       }
 
+      ctx.lineWidth = 1;
       for (let i = splashes.length - 1; i >= 0; i--) {
         const s = splashes[i];
-        s.r += 0.55 * step;
-        s.alpha -= 0.025 * step;
-        if (s.alpha <= 0 || s.r >= s.maxR) {
+        s.age += dt;
+        const t = s.age / .38;
+        if (t >= 1) {
           splashes.splice(i, 1);
           continue;
         }
-        ctx.strokeStyle = `rgba(205, 225, 250, ${s.alpha * globalAlpha})`;
-        ctx.lineWidth = 1;
+        const radius = s.size * Math.sqrt(t);
+        ctx.globalAlpha = fade * (1 - t) * .6;
         ctx.beginPath();
-        ctx.ellipse(s.x, s.y, s.r, s.r * 0.32, 0, 0, Math.PI * 2);
+        ctx.ellipse(s.x, s.y, radius, radius * .2, 0, 0, Math.PI * 2);
         ctx.stroke();
+        const flight = s.age / .24;
+        if (flight < 1) {
+          const y = s.y - 3 * s.size * flight * (1 - flight);
+          ctx.beginPath();
+          ctx.arc(s.x - flight * s.size, y, 1.2, 0, Math.PI * 2);
+          ctx.moveTo(s.x + flight * s.size * .8 + 1, y);
+          ctx.arc(s.x + flight * s.size * .8, y, 1, 0, Math.PI * 2);
+          ctx.fillStyle = '#d6efff';
+          ctx.fill();
+        }
       }
-
       rainAnimId = requestAnimationFrame(animate);
     }
 
