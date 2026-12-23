@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.24.0
+// @version      1.25.0
 // @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
@@ -570,6 +570,10 @@
 #c2p-sidebar .c2p-rps button{cursor:pointer}
 #c2p-sidebar .c2p-rps-hands button:is(:hover,:focus-visible),#c2p-sidebar .c2p-rps-hands .c2p-winner{background:#57416f;border-color:#cbabff}
 #c2p-sidebar .c2p-rps-action{display:block;margin:10px auto 0;padding:5px 12px;border:0;border-radius:16px;background:#ffffff0e;color:#e0d4ff;font-size:12px}
+#c2p-sidebar .c2p-speedy{position:relative;overflow:hidden;display:block;width:100%;height:94px;margin:12px 0;border:1px solid #cab0ff;border-radius:14px;background:linear-gradient(125deg,#7952d6,#5531ab);color:white;font:750 28px/1 system-ui;touch-action:manipulation;user-select:none}
+#c2p-sidebar .c2p-speedy:disabled{cursor:default;background:#39304e;color:#e0d4ff;opacity:1}
+#c2p-sidebar .c2p-speedy:enabled:active{background:#9367ed}
+#c2p-sidebar .c2p-speedy:enabled::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:#80f3dd;transform-origin:left;transform:scaleX(var(--remaining,1))}
 #c2p-sidebar .c2p-tricky{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:198px;margin:10px auto}
 #c2p-sidebar .c2p-tricky button{aspect-ratio:1;min-width:0;padding:0;background:#ffffff09;border:1px solid #ffffff24;border-radius:10px;color:#cfb4ff;font:700 26px/1 sans-serif}
 #c2p-sidebar .c2p-tricky button:disabled{cursor:default;opacity:1}
@@ -856,6 +860,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
               <button type="button" id="c2p-start-rating"><span aria-hidden="true">★</span>Rating poll</button>
               <button type="button" id="c2p-start-rps"><span aria-hidden="true">✊</span>Rock Paper Scissors</button>
               <button type="button" id="c2p-start-tricky"><span aria-hidden="true">⊞</span>Tricky</button>
+              <button type="button" id="c2p-start-speedy"><span aria-hidden="true">⚡</span>Speedy</button>
             </div>
           </div>
         </div>
@@ -1324,7 +1329,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     document.addEventListener('pointerdown', e => {
       if (!menu.hidden && !activities.contains(e.target)) setActivityMenu(false);
     }, true);
-    for (const [id, start] of [['c2p-start-rating', startRating], ['c2p-start-rps', startRps], ['c2p-start-tricky', startTricky]]) {
+    for (const [id, start] of [['c2p-start-rating', startRating], ['c2p-start-rps', startRps], ['c2p-start-tricky', startTricky], ['c2p-start-speedy', startSpeedy]]) {
       document.getElementById(id).addEventListener('click', () => {
         setActivityMenu(false);
         start();
@@ -2272,6 +2277,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     again.addEventListener('click', startRps);
     card.appendChild(again);
     if (!userScrolledUp) scrollToBottom(false);
+    if (result === 1) triggerCelebrationEffect();
+    else if (result === 2) triggerRainEffect();
   }
 
   const trickyLines = [
@@ -2405,6 +2412,124 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     tricky = null;
   }
 
+  let speedyRound = 0, speedy = null;
+
+  function startSpeedy() {
+    if (speedy) {
+      speedy.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else if (sendGame('speedy', speedyRound + 1, 'open')) {
+      openSpeedy();
+      scrollToBottom(true);
+    }
+  }
+
+  function openSpeedy() {
+    speedyRound++;
+    const card = document.createElement('div');
+    card.className = 'c2p-rps';
+    card.innerHTML = `
+      <div class="c2p-rps-title">⚡ Speedy</div>
+      <div class="c2p-rps-status" role="status">Most clicks in 10 seconds wins!</div>
+      <button type="button" class="c2p-speedy">Start</button>
+      <div class="c2p-rps-score" aria-label="Clicks">
+        <span>You</span><strong>0 – 0</strong><span>Peer</span>
+      </div>`;
+    const button = card.querySelector('button');
+    const status = card.querySelector('[role="status"]');
+    const score = card.querySelector('strong');
+    const game = { card, button, status, score, mine: 0, theirs: null, phase: 'ready' };
+    speedy = game;
+    button.addEventListener('click', () => {
+      if (speedy !== game) return;
+      if (game.phase === 'ready') {
+        if (sendGame('speedy', speedyRound, 'start')) beginSpeedy(game);
+        else status.textContent = 'Could not start. Try again.';
+      } else if (game.phase === 'playing' && performance.now() < game.end) {
+        game.mine++;
+        score.textContent = game.mine + ' – ?';
+      }
+    });
+    appendMsg(card);
+  }
+
+  function handleSpeedy(d) {
+    if (d.action === 'open' && !speedy && d.round === speedyRound + 1) {
+      openSpeedy();
+      return;
+    }
+    if (!speedy || d.round !== speedyRound) return;
+    if (d.action === 'start' && speedy.phase === 'ready') {
+      beginSpeedy(speedy);
+    } else if (d.action === 'score' && speedy.phase !== 'ready' && speedy.theirs === null
+        && Number.isSafeInteger(d.clicks) && d.clicks >= 0) {
+      speedy.theirs = d.clicks;
+      if (speedy.phase === 'waiting') finishSpeedy();
+    }
+  }
+
+  function beginSpeedy(game) {
+    const { button, status, score } = game;
+    game.phase = 'countdown';
+    button.disabled = true;
+    status.textContent = 'Get ready!';
+    score.textContent = '0 – ?';
+    game.card.scrollIntoView({ block: 'nearest' });
+    // Use local monotonic time so clock differences cannot shorten either turn.
+    const start = performance.now() + 3000;
+    function tick() {
+      if (speedy !== game) return;
+      const now = performance.now();
+      if (now < start) {
+        button.textContent = Math.ceil((start - now) / 1000);
+        game.timer = setTimeout(tick, (start - now) % 1000 || 1000);
+        return;
+      }
+      if (game.phase === 'countdown') {
+        game.phase = 'playing';
+        game.end = now + 10000;
+        button.textContent = 'Click!';
+        button.disabled = false;
+      }
+      const remaining = game.end - now;
+      if (remaining > 0) {
+        const label = Math.ceil(remaining / 1000) + ' s left';
+        if (status.textContent !== label) status.textContent = label;
+        button.style.setProperty('--remaining', remaining / 10000);
+        game.timer = setTimeout(tick, Math.min(50, remaining));
+        return;
+      }
+      game.phase = 'waiting';
+      button.disabled = true;
+      button.textContent = 'Time’s up!';
+      if (!sendGame('speedy', speedyRound, 'score', { clicks: game.mine })) {
+        closeSpeedy('Could not send your score.');
+      } else if (game.theirs !== null) {
+        finishSpeedy();
+      } else {
+        status.textContent = 'Waiting for peer’s score…';
+        game.timer = setTimeout(() => {
+          if (speedy === game) closeSpeedy('Peer’s score unavailable.');
+        }, 15000);
+      }
+    }
+    tick();
+  }
+
+  function finishSpeedy() {
+    const { mine, theirs, score } = speedy;
+    score.textContent = `${mine} – ${theirs}`;
+    closeSpeedy(mine === theirs ? 'Tie!' : mine > theirs ? 'You win!' : 'Peer wins!');
+    if (mine > theirs) triggerCelebrationEffect();
+    else if (mine < theirs) triggerRainEffect();
+  }
+
+  function closeSpeedy(message) {
+    clearTimeout(speedy.timer);
+    speedy.button.remove();
+    speedy.status.textContent = message;
+    speedy = null;
+  }
+
   function setInputEnabled(on) {
     const i=document.getElementById('c2p-msg-input'),s=document.getElementById('c2p-send-btn'),g=document.getElementById('c2p-gif-btn'),m=document.getElementById('c2p-mic-btn'),n=document.getElementById('c2p-nudge-btn'),v=document.getElementById('c2p-video-btn');
     if(i)i.disabled=!on; if(s)s.disabled=!on; if(g)g.disabled=!on; if(m)m.disabled=!on; if(n)n.disabled=!on || nudgeCooldown; if(v)v.disabled=!on;
@@ -2413,6 +2538,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       closeEmojiMenu();
       setActivityMenu(false);
       document.getElementById('c2p-rps-again')?.remove();
+      if (speedy) closeSpeedy('Game closed. Peer disconnected.');
       if (tricky) closeTricky('Game closed. Peer disconnected.');
       if (rps) closeRps('Round closed. Peer disconnected.');
       if (rating) finishRating('Poll closed. Peer disconnected.');
@@ -3663,7 +3789,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   function setupDC() {
     ratingRound = 0;
-    rpsRound = trickyRound = 0;
+    rpsRound = trickyRound = speedyRound = 0;
     dataChannel.onopen = () => {
       sendRps('hello', { from: clientId });
       setInputEnabled(true);
@@ -3682,6 +3808,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         else if (d.type === 'rating') handleRating(d);
         else if (d.type === 'rps') handleRps(d);
         else if (d.type === 'tricky') handleTricky(d);
+        else if (d.type === 'speedy') handleSpeedy(d);
         else if (d.type === 'typing') showRemoteTyping(!!d.isTyping);
         else if (d.type === 'text') { showRemoteTyping(false); displayUserMessage(d.content, 'received', false, d.nickname, false, d.replyTo, d.id, d.timestamp, d.tz); }
         else if (d.type === 'edit_text') { applyMessageEdit(d.id, d.content); }
