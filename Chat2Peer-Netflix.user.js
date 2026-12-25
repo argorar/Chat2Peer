@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         Chat2Peer for Netflix
 // @namespace    https://github.com/argorar/Chat2Peer
-// @version      1.26.0
-// @description  P2P encrypted chat sidebar for Netflix — WebRTC powered with Video Sync
+// @version      1.28.0
+// @description  P2P encrypted chat sidebar for Netflix and HBO Max — WebRTC powered with Video Sync
 // @author       argorar
 // @match        https://www.netflix.com/*
+// @match        https://www.hbomax.com/*
+// @match        https://play.hbomax.com/*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -25,6 +27,11 @@
   'use strict';
   if (window.top !== window.self) return;
   if (document.getElementById('c2p-sidebar')) return;
+
+  const isHbo = location.hostname === 'www.hbomax.com' || location.hostname === 'play.hbomax.com';
+  if (!isHbo && location.hostname !== 'www.netflix.com') return;
+  let hboSync = null;
+  let peerPlatform = null;
 
   // ── Polyfills for Safari / Basic Extensions ──
   const getVal = typeof GM_getValue !== 'undefined' ? GM_getValue : (k, d) => localStorage.getItem('c2p_' + k) || d;
@@ -735,12 +742,24 @@
 @keyframes c2p-fall-setup{0%,100%{transform:translate(0,0) rotate(0deg)}15%{transform:translate(0,0) rotate(0deg)}26%{transform:translate(4px,18px) rotate(3deg)}40%{transform:translate(6px,48px) rotate(5deg)}52%{transform:translate(4px,58px) rotate(6deg)}68%{transform:translate(2px,24px) rotate(2deg)}82%{transform:translate(0,-5px) rotate(-1deg)}92%{transform:translate(0,1px) rotate(0deg)}}
 #c2p-sidebar.c2p-earthquake .c2p-messages,#c2p-sidebar.c2p-shaking .c2p-messages{animation:c2p-compress-messages 1s cubic-bezier(.25,1,.3,1) both;will-change:transform}
 @keyframes c2p-compress-messages{0%,100%{transform:translate(0,0)}35%{transform:translate(0,10px)}50%{transform:translate(0,25px)}70%{transform:translate(0,8px)}85%{transform:translate(0,-3px)}}
+${isHbo ? `
+#c2p-sidebar{box-sizing:border-box}
+#c2p-sidebar #c2p-hbo-status:not([hidden]){padding:6px 14px;color:#b9c9ff;font-size:12px;text-align:center}
+body.c2p-sidebar-active .c2p-hbo-player{box-sizing:border-box!important;min-width:0!important;max-width:calc(100vw - 360px)!important;left:0!important;right:auto!important;margin-inline:0 auto!important;align-self:start!important}
+body.c2p-sidebar-active video.c2p-hbo-player{object-fit:contain!important}
+@media(max-width:720px){
+  #c2p-sidebar{top:auto;bottom:0;width:100vw;height:55vh;border-left:none;border-top:1px solid #333}
+  #c2p-sidebar.c2p-hidden{transform:translateY(100%)}
+  body.c2p-sidebar-active .c2p-hbo-player{max-width:100vw!important;min-height:0!important;max-height:45vh!important;top:0!important;bottom:auto!important;margin-block:0 auto!important}
+}
+` : `
 body.c2p-sidebar-active .watch-video,body.c2p-sidebar-active .watch-video--player-view{width:calc(100vw - 360px)!important;max-width:calc(100vw - 360px)!important;transition:width .35s cubic-bezier(.22,1,.36,1)}
 body.c2p-sidebar-active video{width:100%!important;object-fit:contain!important}
 body.c2p-sidebar-active .watch-video--bottom-controls-container{width:calc(100vw - 360px)!important;max-width:calc(100vw - 360px)!important}
 [data-uia="playback-speed"],[data-uia*="playback-speed"]:not(button):not(svg):not(path),[data-uia="playback-speed"] ul,[data-uia="playback-speed"] ol,[data-uia="playback-speed"] [role="menu"],[data-uia="playback-speed"] [role="radiogroup"],[data-uia="playback-speed"] > div{display:flex!important;flex-direction:column!important;width:auto!important;min-width:unset!important;max-width:fit-content!important;height:auto!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:8px 6px!important;box-sizing:border-box!important}
 [data-uia="playback-speed"] button,[data-uia="playback-speed"] li,[data-uia="playback-speed"] [role="menuitem"],[data-uia="playback-speed"] [role="radio"],[data-uia="playback-speed"] [role="button"],[data-uia="playback-speed"] > button,[data-uia="playback-speed"] > div > button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:48px!important;margin:2px 0!important;padding:6px 12px!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
 div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]){width:auto!important;min-width:unset!important;max-width:fit-content!important}
+`}
 #c2p-sidebar .c2p-header-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
 #c2p-sidebar .c2p-header-btn.c2p-video-active{color:#4cc38a;background:#232325}
 #c2p-toggle-btn.c2p-has-call::after{content:'';position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#4cc38a;border:2px solid #141415}
@@ -801,6 +820,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
           </div>
         </div>
       </div>
+      ${isHbo ? '<div id="c2p-hbo-status" role="status" hidden></div>' : ''}
       <div id="c2p-video-panel" class="c2p-video-panel" style="display:none;">
         <div id="c2p-video-incoming" class="c2p-video-incoming" style="display:none;">
           <div class="c2p-video-incoming-meta">
@@ -1008,7 +1028,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
             <button type="button" id="c2p-settings-cancel-btn" class="c2p-btn-secondary">Cancel</button>
             <button type="button" id="c2p-settings-save-btn" class="c2p-btn-primary">Save Changes</button>
           </div>
-          <div class="c2p-modal-foot-note"><small>Chat2Peer for Netflix • v${SCRIPT_VERSION}</small></div>
+          <div class="c2p-modal-foot-note"><small>Chat2Peer for ${isHbo ? 'HBO Max' : 'Netflix'} • v${SCRIPT_VERSION}</small></div>
         </div>
       </div>`;
     document.body.appendChild(sidebar);
@@ -1442,6 +1462,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
           focusMsgInput();
         }
       }
+      if (isHbo) updateHboLayout();
       if (confettiCanvas && confettiCanvas.parentElement !== target) {
         target.appendChild(confettiCanvas);
       }
@@ -1487,6 +1508,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     };
     document.addEventListener('fullscreenchange', handleFullscreen);
     document.addEventListener('webkitfullscreenchange', handleFullscreen);
+    if (isHbo) document.addEventListener('loadedmetadata', e => {
+      if (sidebarVisible && e.target.tagName === 'VIDEO') updateHboLayout();
+    }, true);
     let lastWinWidth = window.innerWidth;
     let lastWinHeight = window.innerHeight;
     window.addEventListener('resize', () => {
@@ -1495,6 +1519,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       if (w === lastWinWidth && h === lastWinHeight) return;
       lastWinWidth = w;
       lastWinHeight = h;
+      if (isHbo) updateHboLayout();
       if (!userScrolledUp) {
         scrollToBottom(false);
       }
@@ -1571,6 +1596,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         try { sessionStorage.removeItem('c2p_sidebar_open'); } catch(e){}
       }
     }
+    if (isHbo) updateHboLayout();
   }
 
   // ── Helpers ──
@@ -2031,8 +2057,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
       rating.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       return;
     }
-    const title = document.querySelector('[data-uia="video-title"]')?.innerText?.trim()
-      || document.title.replace(/\s*[-|–]?\s*Netflix$/i, '').trim() || 'Rating poll';
+    const title = (isHbo ? document.title.replace(/\s*[-|–]?\s*HBO Max$/i, '').trim()
+      : document.querySelector('[data-uia="video-title"]')?.innerText?.trim()
+        || document.title.replace(/\s*[-|–]?\s*Netflix$/i, '').trim()) || 'Rating poll';
     if (sendRating('open', { round: ratingRound + 1, title })) {
       openRating(title);
       scrollToBottom(true);
@@ -2555,12 +2582,447 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     if (wrap) wrap.classList.toggle('c2p-disabled', !on);
   }
 
+  // A bare /video route can host different episodes. Never use it as a shared ID.
+  function isHboVideoPage() {
+    return /^\/video(?:\/|$)/i.test(location.pathname);
+  }
+
+  // The /play/*.sha.js resource is a cue to re-read the address, never the
+  // episode identifier. Only the top-level /video/watch/<UUID> route qualifies.
+  const hboWatchId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+  function hboWatchRoute() {
+    const id = location.pathname.match(/^\/video\/watch\/([^/]+)\/?$/i)?.[1];
+    return id && hboWatchId.test(id) ? id : null;
+  }
+
+  function validHboId(id) {
+    return typeof id === 'string' && !/^(?:live|watch-sport|watch)(?:\/|$)/i.test(id) &&
+      /^[a-z0-9_-]{1,128}(?:\/[a-z0-9_-]{1,128})?$/i.test(id);
+  }
+
+  function hboContentId(video, url = location) {
+    if (!/^\/video(?:\/|$)/i.test(url.pathname)) return null;
+    const path = url.pathname.replace(/^\/video\/?/i, '').replace(/\/$/, '');
+    if (path && path !== 'watch') {
+      const id = path.replace(/^watch\//i, '');
+      return validHboId(id) ? id : null;
+    }
+    const params = new URLSearchParams(url.search);
+    const data = video?.closest('[data-video-id], [data-content-id]')?.dataset;
+    const id = params.get('videoId') || params.get('contentId') || data?.videoId || data?.contentId;
+    return id && /^[a-z0-9_-]{1,128}$/i.test(id) ? id : null;
+  }
+
+  // Prefer a native episode link so HBO can change the video without reloading
+  // the chat. Otherwise rebuild the current site's route using only the ID.
+  function hboEpisodePath(id) {
+    if (!validHboId(id)) return null;
+    if (/^\/video\/watch\/.+/i.test(location.pathname)) return '/video/watch/' + id;
+    if (/^\/video\/(?!watch\/?$).+/i.test(location.pathname)) return '/video/' + id;
+    const params = new URLSearchParams(location.search);
+    for (const key of ['videoId', 'contentId']) {
+      if (params.has(key) && !id.includes('/')) return location.pathname + '?' + key + '=' + id;
+    }
+    return null;
+  }
+
+  function hboVideo() {
+    if (!isHboVideoPage()) return null;
+    const candidates = [...document.querySelectorAll('video')].filter(v => {
+      if (v.srcObject || v.closest('#c2p-sidebar, [aria-hidden="true"], [hidden]')) return false;
+      if (document.pictureInPictureElement === v) return true;
+      const rect = v.getBoundingClientRect();
+      return rect.width >= 240 && rect.height >= 120 && rect.bottom > 0 && rect.right > 0 &&
+        rect.top < innerHeight && rect.left < innerWidth && getComputedStyle(v).visibility === 'visible';
+    });
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  // Keep the player and its controls together. HBO can replace the video
+  // during navigation, even before a peer connects.
+  const hboLayoutNodes = new Set();
+  let hboLayoutObserver = null;
+
+  function updateHboLayout() {
+    const open = sidebarVisible && isHboVideoPage();
+    if (!open) {
+      hboLayoutObserver?.disconnect();
+      hboLayoutObserver = null;
+    } else if (!hboLayoutObserver) {
+      hboLayoutObserver = new MutationObserver(records => {
+        if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+          node.nodeType === 1 && (node.matches('video') || node.querySelector('video'))))) updateHboLayout();
+      });
+      hboLayoutObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    const video = open ? hboVideo() : null;
+    const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+    const nodes = new Set();
+    if (video && fullscreen !== video) {
+      // Size each viewport-wide layer once, including fixed layers which ignore
+      // the width of their parent. Never move the site's video in the DOM.
+      for (let node = video; node && node !== document.body && node !== fullscreen; node = node.parentElement) {
+        const rect = node.getBoundingClientRect();
+        if (node === video || hboLayoutNodes.has(node) ||
+            (rect.width >= innerWidth * .9 && rect.height >= innerHeight * .7)) nodes.add(node);
+      }
+      // In fullscreen the root itself must stay viewport-sized. Its controls
+      // may be siblings of the video rather than children of a player wrapper.
+      if (fullscreen?.contains(video)) {
+        for (const child of fullscreen.children) {
+          if (child.id.startsWith('c2p-') || child.tagName === 'CANVAS') continue;
+          if (hboLayoutNodes.has(child) || child.getBoundingClientRect().width >= innerWidth * .9) nodes.add(child);
+        }
+      }
+    }
+    for (const node of hboLayoutNodes) {
+      if (!nodes.has(node)) {
+        node.classList.remove('c2p-hbo-player');
+        hboLayoutNodes.delete(node);
+      }
+    }
+    for (const node of nodes) {
+      node.classList.add('c2p-hbo-player');
+      hboLayoutNodes.add(node);
+    }
+  }
+
+  function hboAvailability(video, seeking = false) {
+    if (!video || video.error || video.ended || !Number.isFinite(video.duration) ||
+        video.duration <= 0 || !Number.isFinite(video.currentTime)) return 'Open a movie or episode';
+    if (document.querySelector('.ad-showing, [data-ad-playing="true"], [data-testid="ad-countdown"]')) {
+      return 'Waiting for ads to finish';
+    }
+    if (video.playbackRate !== 1) return 'Set playback to 1×';
+    if (!seeking && (video.readyState < 3 || !video.seekable.length)) return 'Waiting for video';
+    return '';
+  }
+
+  function canSeekTo(ranges, time) {
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= time && time <= ranges.end(i)) return true;
+    }
+    return false;
+  }
+
+  // The creator of the ordered data channel coordinates snapshots. Each player
+  // binding has its own generation so a late command cannot affect a new episode.
+  function createHboSync(channel, coordinator) {
+    const status = document.getElementById('c2p-hbo-status');
+    const started = Date.now();
+    let video = null, contentId = null, source = '', generation = 0, seq = 0, received = 0;
+    let peer = null, platform = null, availability = '', active = false;
+    let blocked = false, buffering = false, expected = null, lastSeek = 0;
+    let eventTimer, listeners, disposed = false, pendingSeek = false;
+    let sharedId = null, announcedId = null, followingId = null, navigationTimer, episodeTimer;
+    let sharedRoute = null, lastRoute = null, outsideSince = 0, resourceObserver;
+    // A full-page HBO navigation replaces the data channel. Only resume the
+    // previous episode when both tabs remember the same recent connection.
+    const resumeKey = 'c2p_hbo_episode';
+    let resume = null, pairId = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(resumeKey));
+      sessionStorage.removeItem(resumeKey);
+      if (saved?.expires > started && validHboId(saved.id) && isHboVideoPage()) resume = saved;
+    } catch {}
+    function rememberEpisode() {
+      const id = sharedRoute || sharedId;
+      if (!id || !pairId || !isHboVideoPage() || isIntentionalDisconnect || isPeerDisconnected) return;
+      try {
+        sessionStorage.setItem(resumeKey, JSON.stringify({ id, pairId, expires: Date.now() + 45000 }));
+      } catch {}
+    }
+    const send = message => {
+      if (!disposed && channel.readyState === 'open') {
+        channel.send(JSON.stringify({ ...message, platform: 'hbomax', version: 2 }));
+      }
+    };
+
+    function show(message) {
+      if (status.textContent === message) return;
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function publish(action) {
+      if (!active || pendingSeek || video.seeking || eventTimer || hboAvailability(video)) return;
+      send({
+        type: 'sync-v2', action, contentId, generation, target: peer.generation,
+        seq: ++seq, timeMs: Math.round(video.currentTime * 1000), paused: video.paused
+      });
+    }
+
+    function cancelEvents() {
+      clearTimeout(eventTimer);
+      eventTimer = null;
+      expected = null;
+    }
+
+    function followEpisode(id, from, byRoute = false) {
+      const previous = byRoute ? sharedRoute : sharedId;
+      if (!previous || from !== previous || !validHboId(id) || id === previous ||
+          hboContentId(hboVideo()) !== previous || followingId === id) return;
+      followingId = id;
+      clearTimeout(navigationTimer);
+      displaySystemMessage('Peer changed the episode.', 'refresh');
+      const link = [...document.querySelectorAll('a[href]')].find(a =>
+        !a.closest('#c2p-sidebar') && !a.hasAttribute('download') && (!a.target || a.target === '_self') &&
+        a.origin === location.origin && hboContentId(null, a) === id);
+      const path = hboEpisodePath(id);
+      const navigate = () => {
+        if (disposed || channel.readyState !== 'open' || followingId !== id ||
+            (byRoute ? peer?.routeId : peer?.contentId) !== id || hboContentId(hboVideo()) !== from) return;
+        if (!path) {
+          show('Open the new episode in HBO Max');
+          return;
+        }
+        try { sessionStorage.setItem('c2p_session_active', '1'); } catch {}
+        location.assign(path);
+      };
+      if (link) {
+        link.click();
+        navigationTimer = setTimeout(navigate, 3000);
+      } else {
+        navigate();
+      }
+    }
+
+    function onMedia(event) {
+      if (event.currentTarget !== video) return;
+      if (event.type === 'waiting' && !pendingSeek && !video.seeking && !video.paused) buffering = true;
+      if (event.type === 'playing' || event.type === 'canplay' || event.type === 'pause') buffering = false;
+      if (event.type === 'playing') blocked = false;
+      if (event.type === 'seeking') {
+        pendingSeek = true;
+        buffering = false;
+        clearTimeout(eventTimer);
+        eventTimer = null;
+        return;
+      }
+      // A seek temporarily lowers readyState. Keep the current binding until
+      // the new position is playable so the peer cannot restore the old one.
+      const settled = (pendingSeek || event.type === 'seeked') && !video.seeking && video.readyState >= 3;
+      if (settled) pendingSeek = false;
+      const wasActive = active;
+      refresh();
+      if (event.currentTarget !== video || !wasActive || !active || pendingSeek || video.seeking ||
+          (!settled && !['playing', 'pause'].includes(event.type))) return;
+      if (settled) lastSeek = Date.now();
+      if (expected && Date.now() < expected.until && expected.paused === video.paused &&
+          (!settled || Math.abs(video.currentTime - expected.time) < 1)) return;
+      expected = null;
+      clearTimeout(eventTimer);
+      eventTimer = setTimeout(() => {
+        eventTimer = null;
+        refresh();
+        publish(coordinator ? 'state' : 'intent');
+      }, 120);
+    }
+
+    function refresh() {
+      if (disposed) return;
+      const next = hboVideo();
+      const id = hboContentId(next);
+      const routeId = hboWatchRoute();
+      if (!isHboVideoPage()) {
+        // Keep the matched episode across a short SPA loading screen.
+        if (!outsideSince) outsideSince = Date.now();
+        if (Date.now() - outsideSince >= 10000) {
+          sharedRoute = sharedId = announcedId = followingId = null;
+        }
+        clearTimeout(navigationTimer);
+      } else {
+        outsideSince = 0;
+      }
+      const src = next?.currentSrc || '';
+      const changed = id !== contentId || next !== video || source !== src;
+      if (changed) {
+        listeners?.abort();
+        cancelEvents();
+        // SPA routes can change before the old player has been detached.
+        clearTimeout(episodeTimer);
+        episodeTimer = null;
+        if (sharedId && id && id !== sharedId && next) {
+          episodeTimer = setTimeout(() => {
+            episodeTimer = null;
+            refresh();
+          }, 600);
+        }
+        contentId = id;
+        video = next;
+        source = src;
+        blocked = buffering = pendingSeek = false;
+        lastSeek = 0;
+        if (video) {
+          listeners = new AbortController();
+          for (const type of ['playing', 'pause', 'seeking', 'seeked', 'waiting', 'canplay', 'ended', 'ratechange']) {
+            video.addEventListener(type, onMedia, { signal: listeners.signal });
+          }
+        }
+      }
+      const reason = next && !id ? 'Video ID unavailable' :
+        episodeTimer ? 'Loading episode…' :
+        blocked ? 'Press play to resume sync' :
+        buffering ? 'Buffering' : hboAvailability(video, pendingSeek || video?.seeking);
+      if (changed || availability !== reason || lastRoute !== routeId) {
+        lastRoute = routeId;
+        availability = reason;
+        active = false;
+        cancelEvents();
+        generation++;
+        if (platform === 'hbomax') {
+          const ready = { type: 'sync-ready', generation, contentId: reason ? null : id };
+          // Route agreement is independent of video readiness. A player can
+          // disappear, buffer or wait for a gesture during an episode switch.
+          if (routeId) {
+            ready.routeId = routeId;
+            if (sharedRoute && sharedRoute !== routeId && routeId !== followingId) {
+              ready.routeFrom = sharedRoute;
+            }
+          }
+          // Keep the previous shared ID through ended, waiting and video replacement.
+          // Never pull a newly connected peer away from a different title.
+          if (!reason && sharedId && id !== sharedId && id !== followingId && id !== announcedId) {
+            announcedId = id;
+            ready.action = 'episode';
+            ready.from = sharedId;
+            displaySystemMessage('You changed the episode.', 'refresh');
+          }
+          send(ready);
+        }
+      }
+      if (routeId && peer?.routeId === routeId) sharedRoute = routeId;
+      let message = reason;
+      if (platform && platform !== 'hbomax') message = 'Different platforms · chat only';
+      else if (!platform && Date.now() - started > 5000) message = 'Update both scripts to sync';
+      else if (!message && !peer?.contentId) message = 'Waiting for peer’s video';
+      else if (!message && peer.contentId !== id) message = followingId === peer.contentId ?
+        'Opening peer’s episode…' : 'Open the same episode';
+      const starting = !active && !message;
+      active = !message;
+      show(isHboVideoPage() ? message : '');
+      if (starting) {
+        // The participant who selected this episode supplies its initial position.
+        const initiated = announcedId === id;
+        const followed = followingId === id;
+        sharedId = id;
+        announcedId = followingId = null;
+        clearTimeout(navigationTimer);
+        if (coordinator && !followed) publish('state');
+        else if (!coordinator && initiated) publish('intent');
+      }
+    }
+
+    function receive(d) {
+      if (disposed || d.version !== 2) return;
+      if (d.type === 'sync-hello') {
+        platform = d.platform;
+        if (platform === 'hbomax' && typeof d.tab === 'string' && /^[a-z0-9]{1,16}$/.test(d.tab)) {
+          pairId = [clientId, d.tab].sort().join('.');
+          if (resume && d.previous === resume.pairId) {
+            sharedId = resume.id;
+            if (hboWatchId.test(sharedId)) sharedRoute = sharedId;
+          }
+        }
+        resume = null;
+        availability = null;
+        refresh();
+        return;
+      }
+      if (platform !== 'hbomax' || d.platform !== platform) return;
+      if (d.type === 'sync-ready') {
+        if (!Number.isSafeInteger(d.generation) || d.generation <= (peer?.generation || 0) ||
+            (d.routeId != null && (typeof d.routeId !== 'string' || !hboWatchId.test(d.routeId) ||
+              (d.contentId !== null && d.routeId !== d.contentId))) ||
+            !(d.contentId === null || validHboId(d.contentId))) return;
+        peer = d;
+        active = false;
+        cancelEvents();
+        refresh();
+        if (d.routeFrom && d.routeId) followEpisode(d.routeId, d.routeFrom, true);
+        else if (d.action === 'episode') followEpisode(d.contentId, d.from);
+        return;
+      }
+      refresh();
+      if (!active || d.type !== 'sync-v2' || d.contentId !== contentId ||
+          d.generation !== peer.generation || d.target !== generation ||
+          !Number.isSafeInteger(d.seq) || d.seq <= received || typeof d.paused !== 'boolean' ||
+          !Number.isFinite(d.timeMs) || d.timeMs < 0 || d.timeMs > video.duration * 1000 ||
+          !(coordinator ? d.action === 'intent' : ['state', 'heartbeat'].includes(d.action))) return;
+      received = d.seq;
+      if (pendingSeek || video.seeking || eventTimer) return;
+      const heartbeat = d.action === 'heartbeat';
+      const time = d.timeMs / 1000;
+      const delta = Math.abs(video.currentTime - time);
+      const seek = heartbeat ? delta * 1000 > DRIFT_THRESHOLD && Date.now() - lastSeek > SEEK_GRACE_PERIOD_MS : delta > .25;
+      if (seek && !canSeekTo(video.seekable, time)) {
+        show('Position unavailable');
+        return;
+      }
+
+      const binding = generation;
+      const command = expected = { paused: d.paused, time, until: Date.now() + 2000 };
+      const failed = () => {
+        if (disposed || generation !== binding || expected !== command) return;
+        blocked = true;
+        refresh();
+      };
+      try {
+        if (seek) {
+          lastSeek = Date.now();
+          video.currentTime = time;
+        }
+        if (d.paused && !video.paused) video.pause();
+        else if (!d.paused && video.paused) video.play().catch(failed);
+        if (coordinator) {
+          // Acknowledge the intent even while the local seek is completing.
+          send({ type: 'sync-v2', action: 'state', contentId, generation, target: peer.generation,
+            seq: ++seq, timeMs: d.timeMs, paused: d.paused });
+        }
+      } catch { failed(); }
+    }
+
+    function checkRoute() {
+      if (hboWatchRoute() !== lastRoute) refresh();
+    }
+    if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('resource')) {
+      resourceObserver = new PerformanceObserver(list => {
+        if (list.getEntries().some(entry => entry.name.startsWith(location.origin + '/play/') &&
+            /\/play\/\d+\.[a-f0-9]+\.sha\.js(?:[?#]|$)/i.test(entry.name))) checkRoute();
+      });
+      resourceObserver.observe({ entryTypes: ['resource'] });
+    }
+    window.navigation?.addEventListener('currententrychange', checkRoute);
+    window.addEventListener('pagehide', rememberEpisode);
+    send({ type: 'sync-hello', tab: clientId, previous: resume?.pairId });
+    refresh();
+    return {
+      receive, refresh,
+      heartbeat() { if (coordinator) publish('heartbeat'); },
+      dispose() {
+        rememberEpisode();
+        resourceObserver?.disconnect();
+        window.navigation?.removeEventListener('currententrychange', checkRoute);
+        window.removeEventListener('pagehide', rememberEpisode);
+        disposed = true;
+        clearTimeout(navigationTimer);
+        clearTimeout(episodeTimer);
+        listeners?.abort();
+        cancelEvents();
+        show('');
+      }
+    };
+  }
+
   // ── Sync & Netflix Player ──
   function isWatchPage() {
+    if (isHbo) return isHboVideoPage();
     return window.location.pathname.startsWith('/watch');
   }
 
   function syncSidebarWithRoute() {
+    if (isHbo && sidebarVisible) updateHboLayout();
     if (!isWatchPage()) {
       // Home / Browse: never open automatically
       if (sidebarVisible) toggleSidebar(false, false);
@@ -2592,6 +3054,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   function getPlayer() {
     if (!isWatchPage()) return null;
+    if (isHbo) return null;
     const np = getNetflixPlayer();
     const v = document.querySelector('.watch-video video') || (isWatchPage() ? document.querySelector('video') : null);
     if (np) {
@@ -2686,9 +3149,13 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   async function togglePictureInPicture() {
-    const v = document.querySelector('.watch-video video') || (isWatchPage() ? document.querySelector('video') : null);
+    const v = isHbo ? hboVideo() : document.querySelector('.watch-video video') || (isWatchPage() ? document.querySelector('video') : null);
     if (!v) return;
-    enablePiPOnVideo(v);
+    if (!isHbo) enablePiPOnVideo(v);
+    else if (v.disablePictureInPicture || !document.pictureInPictureEnabled || !v.requestPictureInPicture) {
+      displaySystemMessage('Picture-in-Picture unavailable', 'warn');
+      return;
+    }
 
     try {
       if (document.pictureInPictureElement) {
@@ -2706,6 +3173,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   // Teleparty-inspired video ID extraction from URL or DOM container
   function getVideoId() {
     if (!isWatchPage()) return null;
+    if (isHbo) return hboContentId(hboVideo());
     const m = window.location.pathname.match(/\/watch\/([0-9]+)/);
     if (m) return m[1];
     const domId = document.querySelector('.watch-video video')?.parentElement?.id;
@@ -2714,6 +3182,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   // Teleparty-inspired Main World bridge: invokes React Fiber API directly in Netflix's page realm without reload
   (function injectMainWorldBridge() {
+    if (isHbo) return;
     try {
       if (document.getElementById('c2p-bridge')) return;
       const script = document.createElement('script');
@@ -2999,7 +3468,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function handlePlayerInteractionClick(e) {
-    if (!isWatchPage() || suppressBroadcast > 0) return;
+    if (isHbo || peerPlatform === 'hbomax' || !isWatchPage() || suppressBroadcast > 0) return;
     if (!e.target) return;
     if (e.target.closest?.('#c2p-sidebar') || e.target.closest?.('#c2p-toggle-btn')) return;
 
@@ -3148,9 +3617,9 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   function attachUserInteractionListeners() {
     if (userListenersAttached) return;
     userListenersAttached = true;
-    window.addEventListener('click', handlePlayerInteractionClick, true);
+    if (!isHbo) window.addEventListener('click', handlePlayerInteractionClick, true);
     // detect seeks when mouse scrub finishes or keyboard keys release
-    window.addEventListener('mouseup', () => { if (isWatchPage()) pollPlayerState(true); });
+    if (!isHbo) window.addEventListener('mouseup', () => { if (isWatchPage()) pollPlayerState(true); });
     window.addEventListener('keydown', (e) => {
       if (!isWatchPage()) return;
       if (e.target && (e.target.closest?.('#c2p-sidebar') || ['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable)) return;
@@ -3159,6 +3628,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
         togglePictureInPicture();
       }
     });
+    if (isHbo) return;
     window.addEventListener('keyup', (e) => {
       if (!isWatchPage()) return;
       if (e.target && (e.target.closest?.('#c2p-sidebar') || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
@@ -3185,6 +3655,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function broadcastSync(action, time, videoId = null, episodeLabel = null, speed = null) {
+    if (isHbo || peerPlatform === 'hbomax') return;
     if (suppressBroadcast > 0 || !dataChannel || dataChannel.readyState !== 'open') return;
     const msg = { type: 'sync', action, time };
     if (videoId) msg.videoId = videoId;
@@ -3194,6 +3665,8 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function pollPlayerState(isUserTriggered = false) {
+    if (isHbo) return hboSync?.refresh();
+    if (peerPlatform === 'hbomax') return;
     if (!isWatchPage()) {
       currentVideoId = null;
       lastPlayerState = null;
@@ -3261,7 +3734,11 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     lastPlayerState = { paused, time, playbackRate };
   }
 
-  function startSyncLoop() {
+  function startSyncLoop(coordinator) {
+    hboSync?.dispose();
+    peerPlatform = null;
+    if (isHbo) hboSync = createHboSync(dataChannel, coordinator);
+    else dataChannel.send(JSON.stringify({ type: 'sync-hello', version: 2, platform: 'netflix' }));
     if (syncInterval) clearInterval(syncInterval);
     attachUserInteractionListeners();
     lastPlayerState = null;
@@ -3270,13 +3747,16 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     let tickCount = 0;
     // 250ms polling loop + 3s heartbeat/keepalive
     syncInterval = setInterval(() => {
-      if (isWatchPage()) pollPlayerState(false);
+      if (isHbo) {
+        if (tickCount % 2 === 0) hboSync?.refresh();
+      } else if (isWatchPage()) pollPlayerState(false);
       tickCount++;
 
       // Every 3 seconds (12 ticks of 250ms), send heartbeat to keep sync and UDP NAT alive
       if (tickCount % 12 === 0) {
         if (dataChannel && dataChannel.readyState === 'open') {
-          const p = getPlayer();
+          if (isHbo) hboSync?.heartbeat();
+          const p = isHbo || peerPlatform === 'hbomax' ? null : getPlayer();
           if (p && p.isReady) {
             dataChannel.send(JSON.stringify({
               type: 'sync',
@@ -3298,11 +3778,15 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   }
 
   function stopSyncLoop() {
+    hboSync?.dispose();
+    hboSync = null;
+    peerPlatform = null;
     if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
     lastPlayerState = null;
   }
 
   function handleSyncMessage(d) {
+    if (isHbo || peerPlatform === 'hbomax' || (d.platform && d.platform !== 'netflix')) return;
     if (d.action === 'watch_credits') {
       displaySystemMessage('Peer chose to watch credits', 'play');
       triggerWatchCredits();
@@ -3782,7 +4266,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
 
   async function createOffer() {
     dataChannel = peerConnection.createDataChannel('chat-channel');
-    setupDC();
+    setupDC(true);
     const o = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(o);
     ws.send(JSON.stringify({
@@ -3792,23 +4276,33 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
     }));
   }
 
-  function setupDC() {
+  function setupDC(coordinator = false) {
+    const channel = dataChannel;
     ratingRound = 0;
     rpsRound = trickyRound = speedyRound = 0;
     dataChannel.onopen = () => {
+      if (channel !== dataChannel) return;
       sendRps('hello', { from: clientId });
       setInputEnabled(true);
       focusMsgInput();
-      startSyncLoop();
+      startSyncLoop(coordinator);
     };
     dataChannel.onclose = () => {
+      if (channel !== dataChannel) return;
       setInputEnabled(false);
       stopSyncLoop();
     };
     dataChannel.onmessage = async event => {
+      if (channel !== dataChannel) return;
       try {
         const d = JSON.parse(event.data);
         if (d.type === 'peer_disconnected') handlePeerDisconnected();
+        else if (d.type === 'sync-hello' && d.version === 2 && ['hbomax', 'netflix'].includes(d.platform)) {
+          peerPlatform = d.platform;
+          hboSync?.receive(d);
+          if (!isHbo && peerPlatform === 'hbomax') displaySystemMessage('Different platforms · chat only', 'warn');
+        }
+        else if (d.type === 'sync-ready' || d.type === 'sync-v2') hboSync?.receive(d);
         else if (d.type === 'sync') handleSyncMessage(d);
         else if (d.type === 'rating') handleRating(d);
         else if (d.type === 'rps') handleRps(d);
@@ -4634,7 +5128,7 @@ div:has(> [data-uia="playback-speed"]),div:has(> * > [data-uia="playback-speed"]
   function triggerNudgeEffect() {
     const s = document.getElementById('c2p-sidebar');
     const fs = document.fullscreenElement || document.webkitFullscreenElement;
-    const player = (fs && fs.tagName !== 'VIDEO') ? fs : (
+    const player = (fs && fs.tagName !== 'VIDEO') ? fs : isHbo ? hboVideo() : (
       document.querySelector('.watch-video') ||
       document.querySelector('.VideoContainer') ||
       document.querySelector('video')?.closest('.watch-video--player-view') ||
